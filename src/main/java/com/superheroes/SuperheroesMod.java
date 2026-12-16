@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import net.fabricmc.api.ModInitializer;
@@ -12,6 +13,9 @@ public class SuperheroesMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModItems.initialize();
+
         LOGGER.info("Superheroes Reborn BETA 0.1 iniciado correctamente.");
+        LOGGER.info("Reactor ARC registrado.");
     }
 }
