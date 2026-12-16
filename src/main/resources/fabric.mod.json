@@ -7,11 +7,15 @@
   "authors": ["Superheroes Reborn Team"],
   "license": "MIT",
   "environment": "*",
+  
   "entrypoints": {
-    "main": [
-      "com.superheroes.SuperheroesMod"
-    ]
-  },
+  "main": [
+    "com.superheroes.SuperheroesMod"
+  ],
+  "client": [
+    "com.superheroes.SuperheroesClient"
+  ]
+},
   "depends": {
     "fabricloader": ">=0.16.10",
     "minecraft": "1.21.1",
