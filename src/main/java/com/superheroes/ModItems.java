@@ -1,4 +1,3 @@
-
 package com.superheroes;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -26,5 +25,7 @@ public class ModItems {
     public static void initialize() {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS)
                 .register(entries -> entries.add(ARC_REACTOR));
+
+        Mark3Armor.initialize();
     }
 }
