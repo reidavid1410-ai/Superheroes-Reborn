@@ -1,4 +1,3 @@
-
 package com.superheroes;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -14,16 +13,28 @@ public class AbilityHud {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int CYAN = 0xFF55DDF5;
 
-    private static final String[] ICONS = {
-            "✦", "↑", "◎", "⌁"
+    private static final String[] ARC_ICONS = {
+            "✦", "↑"
     };
 
-    private static final String[] NAMES = {
-            "REPULSORES", "VUELO", "TELARAÑA", "BALANCEO"
+    private static final String[] ARC_NAMES = {
+            "REPULSORES", "VUELO"
     };
 
-    private static final String[] KEYS = {
-            "G", "ESP", "RMB", "R"
+    private static final String[] ARC_KEYS = {
+            "G", "ESP"
+    };
+
+    private static final String[] SPIDER_ICONS = {
+            "◎", "⌁"
+    };
+
+    private static final String[] SPIDER_NAMES = {
+            "TELARAÑA", "BALANCEO"
+    };
+
+    private static final String[] SPIDER_KEYS = {
+            "RMB", "R"
     };
 
     public static void initialize() {
@@ -39,17 +50,39 @@ public class AbilityHud {
             return;
         }
 
-        int x = 8;
-        int startY = client.getWindow().getScaledHeight() - 116;
+        boolean hasReactor =
+                EquipmentVisuals.hasArcReactor(client.player.getUuid());
 
-        for (int i = 0; i < ICONS.length; i++) {
+        boolean hasWebShooters =
+                EquipmentVisuals.hasWebShooters(client.player.getUuid());
+
+        if (!hasReactor && !hasWebShooters) {
+            return;
+        }
+
+        String[] icons;
+        String[] names;
+        String[] keys;
+
+        if (hasReactor) {
+            icons = ARC_ICONS;
+            names = ARC_NAMES;
+            keys = ARC_KEYS;
+        } else {
+            icons = SPIDER_ICONS;
+            names = SPIDER_NAMES;
+            keys = SPIDER_KEYS;
+        }
+
+        int x = 8;
+        int startY = client.getWindow().getScaledHeight() - 62;
+
+        for (int i = 0; i < icons.length; i++) {
             int y = startY + i * 27;
 
-            // Fondo de cada habilidad.
             context.fill(x, y, x + 132, y + 24, PANEL);
             context.fill(x, y, x + 2, y + 24, BORDER);
 
-            // Cuadrado del icono.
             context.fill(
                     x + 5, y + 2,
                     x + 27, y + 22,
@@ -58,22 +91,20 @@ public class AbilityHud {
 
             context.drawCenteredTextWithShadow(
                     client.textRenderer,
-                    Text.literal(ICONS[i]),
+                    Text.literal(icons[i]),
                     x + 16,
                     y + 7,
                     CYAN
             );
 
-            // Nombre de la habilidad.
             context.drawTextWithShadow(
                     client.textRenderer,
-                    Text.literal(NAMES[i]),
+                    Text.literal(names[i]),
                     x + 32,
                     y + 8,
                     WHITE
             );
 
-            // Tecla correspondiente.
             context.fill(
                     x + 105, y + 3,
                     x + 128, y + 21,
@@ -82,7 +113,7 @@ public class AbilityHud {
 
             context.drawCenteredTextWithShadow(
                     client.textRenderer,
-                    Text.literal(KEYS[i]),
+                    Text.literal(keys[i]),
                     x + 116,
                     y + 8,
                     WHITE
