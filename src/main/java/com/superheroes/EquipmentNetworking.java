@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.Blocks;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -16,10 +17,15 @@ import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 
 public class EquipmentNetworking {
 
     private static final Map<UUID, EquipmentState> PLAYER_EQUIPMENT =
+            new ConcurrentHashMap<>();
+
+    private static final Map<UUID, Integer> WEB_COOLDOWNS =
             new ConcurrentHashMap<>();
 
     private static class EquipmentState {
@@ -97,6 +103,22 @@ public class EquipmentNetworking {
         }
     }
 
+    public record WebShootPayload() implements CustomPayload {
+        public static final Id<WebShootPayload> ID =
+                new Id<>(Identifier.of(
+                        SuperheroesMod.MOD_ID,
+                        "web_shoot"
+                ));
+
+        public static final PacketCodec<RegistryByteBuf, WebShootPayload> CODEC =
+                PacketCodec.unit(new WebShootPayload());
+
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
     public record SyncEquipmentPayload(
             UUID playerId,
             boolean reactor,
@@ -160,6 +182,11 @@ public class EquipmentNetworking {
                 FlightControlPayload.CODEC
         );
 
+        PayloadTypeRegistry.playC2S().register(
+                WebShootPayload.ID,
+                WebShootPayload.CODEC
+        );
+
         PayloadTypeRegistry.playS2C().register(
                 SyncEquipmentPayload.ID,
                 SyncEquipmentPayload.CODEC
@@ -181,6 +208,62 @@ public class EquipmentNetworking {
                                 payload.right(),
                                 payload.fastFlight()
                         );
+                    });
+                }
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(
+                WebShootPayload.ID,
+                (payload, context) -> {
+                    context.server().execute(() -> {
+                        ServerPlayerEntity player = context.player();
+
+                        EquipmentState state =
+                                PLAYER_EQUIPMENT.get(player.getUuid());
+
+                        if (state == null ||
+                                !state.inventory.getStack(1)
+                                        .isOf(ModItems.WEB_SHOOTERS)) {
+                            return;
+                        }
+
+                        int cooldown =
+                                WEB_COOLDOWNS.getOrDefault(
+                                        player.getUuid(), 0
+                                );
+
+                        if (cooldown > player.age) {
+                            return;
+                        }
+
+                        WEB_COOLDOWNS.put(
+                                player.getUuid(),
+                                player.age + 12
+                        );
+
+                        HitResult hit = player.raycast(
+                                20.0,
+                                1.0F,
+                                false
+                        );
+
+                        if (hit instanceof BlockHitResult blockHit
+                                && hit.getType() == HitResult.Type.BLOCK) {
+
+                            var targetPos =
+                                    blockHit.getBlockPos()
+                                            .offset(blockHit.getSide());
+
+                            if (player.getWorld()
+                                    .getBlockState(targetPos)
+                                    .isReplaceable()) {
+
+                                player.getWorld().setBlockState(
+                                        targetPos,
+                                        Blocks.COBWEB.getDefaultState()
+                                );
+                            }
+                        }
                     });
                 }
         );
