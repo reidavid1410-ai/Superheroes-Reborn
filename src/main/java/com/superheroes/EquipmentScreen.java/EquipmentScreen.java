@@ -57,15 +57,17 @@ public class EquipmentScreen extends Screen {
         context.fill(x + 10, y - 50, x + 110, y - 47, 0xFFFF4444);
 
         context.drawCenteredTextWithShadow(
-                textRenderer,
-                Text.literal("REACTOR ARC"),
-                x - 60, y - 30, 0x55DDFF
-        );
+        textRenderer,
+        Text.literal("REACTOR ARC"),
+        x - 60, y - 30, 0x55DDFF
+
+        ):
 
         context.drawCenteredTextWithShadow(
-                textRenderer,
-                Text.literal("LANZA TELARAÑAS"),
-                x + 60, y - 30, 0xFFFF7777
+        textRenderer,
+        Text.literal("LANZA TELARAÑAS"),
+        x + 60, y - 30, 0xFFFF7777
+
         );
 
         context.drawCenteredTextWithShadow(
