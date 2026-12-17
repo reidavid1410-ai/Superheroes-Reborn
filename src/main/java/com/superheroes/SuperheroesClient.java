@@ -137,6 +137,7 @@ AbilityHud.initialize();
                 lastLeft = false;
                 lastRight = false;
                 return;
+                AbilityHud.tick();
             }
 
             boolean jump = client.options.jumpKey.isPressed();
