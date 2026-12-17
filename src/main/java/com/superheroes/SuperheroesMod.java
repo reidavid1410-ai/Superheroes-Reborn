@@ -15,6 +15,7 @@ public class SuperheroesMod implements ModInitializer {
         ModScreenHandlers.initialize();
         EquipmentNetworking.initialize();
         
+        Mark3ArmorMaterial.initialize();
         ModItems.initialize();
         FlightSystem.initialize();
 
