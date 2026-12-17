@@ -13,57 +13,71 @@ public class EquipmentScreen extends Screen {
 
     @Override
     protected void init() {
-        int centerX = this.width / 2;
-        int centerY = this.height / 2;
+        int x = this.width / 2;
+        int y = this.height / 2;
 
         addDrawableChild(ButtonWidget.builder(
-                Text.literal("Cerrar"),
+                Text.literal("CERRAR"),
                 button -> this.client.setScreen(null)
-        ).dimensions(centerX - 50, centerY + 65, 100, 20).build());
+        ).dimensions(x - 50, y + 75, 100, 22).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX,
                        int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
 
-        int x = this.width / 2;
-        int y = this.height / 2;
+        // Fondo oscuro uniforme
+        context.fill(0, 0, width, height, 0xE6000712);
 
-        context.fill(x - 120, y - 90, x + 120, y + 90, 0xE0101828);
-        context.fill(x - 118, y - 88, x + 118, y - 86, 0xFF00BFFF);
+        int x = width / 2;
+        int y = height / 2;
 
+        // Panel principal
+        context.fill(x - 125, y - 100, x + 125, y + 105, 0xFF101E30);
+
+        // Bordes luminosos
+        context.fill(x - 125, y - 100, x + 125, y - 97, 0xFF00BFFF);
+        context.fill(x - 125, y - 100, x - 122, y + 105, 0xFF00BFFF);
+        context.fill(x + 122, y - 100, x + 125, y + 105, 0xFF00BFFF);
+        context.fill(x - 125, y + 102, x + 125, y + 105, 0xFF00BFFF);
+
+        // Título
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("SUPERHEROES REBORN"),
-                x, y - 75, 0xFFFFFF
+                x, y - 82, 0xFFFFFF
         );
 
-        context.fill(x - 105, y - 45, x - 10, y + 45, 0xFF26364A);
-        context.fill(x + 10, y - 45, x + 105, y + 45, 0xFF26364A);
+        // Panel ARC
+        context.fill(x - 110, y - 50, x - 10, y + 55, 0xFF203A52);
+        context.fill(x - 110, y - 50, x - 10, y - 47, 0xFF00CFFF);
+
+        // Panel telarañas
+        context.fill(x + 10, y - 50, x + 110, y + 55, 0xFF38252D);
+        context.fill(x + 10, y - 50, x + 110, y - 47, 0xFFFF4444);
 
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("REACTOR ARC"),
-                x - 57, y - 30, 0x55DDFF
+                x - 60, y - 30, 0x55DDFF
         );
 
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("LANZA TELARAÑAS"),
-                x + 57, y - 30, 0xFF5555
+                x + 60, y - 30, 0xFFFF7777
         );
 
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("Ranura vacía"),
-                x - 57, y + 5, 0xFFFFFF
+                x - 60, y + 10, 0xFFFFFF
         );
 
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("Ranura vacía"),
-                x + 57, y + 5, 0xFFFFFF
+                x + 60, y + 10, 0xFFFFFF
         );
 
         super.render(context, mouseX, mouseY, delta);
