@@ -50,12 +50,11 @@ public class SuperheroesClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         EntityRendererRegistry.register(
-                ModEntities.WEB_PROJECTILE,
-                FlyingItemEntityRenderer::new
+        ModEntities.WEB_PROJECTILE,
+        FlyingItemEntityRenderer::new
+);
 
-               AbilityHud.initialize();
-        
-        ) 
+AbilityHud.initialize();
 
         HandledScreens.register(
                 ModScreenHandlers.EQUIPMENT,
