@@ -1,4 +1,3 @@
-
 package com.superheroes;
 
 import java.util.Map;
@@ -32,7 +31,6 @@ public class EquipmentNetworking {
     }
 
     public record OpenEquipmentPayload() implements CustomPayload {
-
         public static final Id<OpenEquipmentPayload> ID =
                 new Id<>(Identifier.of(
                         SuperheroesMod.MOD_ID,
@@ -49,6 +47,7 @@ public class EquipmentNetworking {
     }
 
     public record SyncEquipmentPayload(
+            UUID playerId,
             boolean reactor,
             boolean webShooters
     ) implements CustomPayload {
@@ -61,6 +60,8 @@ public class EquipmentNetworking {
 
         public static final PacketCodec<RegistryByteBuf, SyncEquipmentPayload> CODEC =
                 PacketCodec.tuple(
+                        net.minecraft.network.codec.Uuids.PACKET_CODEC,
+                        SyncEquipmentPayload::playerId,
                         PacketCodecs.BOOL,
                         SyncEquipmentPayload::reactor,
                         PacketCodecs.BOOL,
@@ -79,15 +80,16 @@ public class EquipmentNetworking {
             return;
         }
 
-        ServerPlayNetworking.send(
-                state.player,
-                new SyncEquipmentPayload(
-                        state.inventory.getStack(0)
-                                .isOf(ModItems.ARC_REACTOR),
-                        state.inventory.getStack(1)
-                                .isOf(ModItems.WEB_SHOOTERS)
-                )
+        SyncEquipmentPayload payload = new SyncEquipmentPayload(
+                state.player.getUuid(),
+                state.inventory.getStack(0).isOf(ModItems.ARC_REACTOR),
+                state.inventory.getStack(1).isOf(ModItems.WEB_SHOOTERS)
         );
+
+        for (ServerPlayerEntity onlinePlayer :
+                state.player.getServer().getPlayerManager().getPlayerList()) {
+            ServerPlayNetworking.send(onlinePlayer, payload);
+        }
     }
 
     public static void initialize() {
