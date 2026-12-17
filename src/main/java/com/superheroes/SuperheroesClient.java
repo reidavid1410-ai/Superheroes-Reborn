@@ -1,4 +1,3 @@
-
 package com.superheroes;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -15,7 +14,7 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 
 public class SuperheroesClient implements ClientModInitializer {
 
-        public static boolean isFlightEnabled() {
+    public static boolean isFlightEnabled() {
         return flightEnabled;
     }
 
@@ -25,6 +24,7 @@ public class SuperheroesClient implements ClientModInitializer {
 
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
+    private static KeyBinding webShooterKey;
 
     private static boolean lastJump;
     private static boolean lastDescend;
@@ -90,6 +90,15 @@ public class SuperheroesClient implements ClientModInitializer {
                 )
         );
 
+        webShooterKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding(
+                        "key.superheroes_reborn.web_shooter",
+                        InputUtil.Type.MOUSE,
+                        GLFW.GLFW_MOUSE_BUTTON_RIGHT,
+                        KeyBinding.MISC_CATEGORY
+                )
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             if (client.player == null || client.getNetworkHandler() == null) {
@@ -127,7 +136,6 @@ public class SuperheroesClient implements ClientModInitializer {
                 forwardTapTimer--;
             }
 
-            // Doble espacio: activar o desactivar vuelo.
             if (jump && !lastJump) {
                 if (doubleTapTimer > 0) {
                     flightEnabled = !flightEnabled;
@@ -149,7 +157,6 @@ public class SuperheroesClient implements ClientModInitializer {
                 }
             }
 
-            // Doble W: activar o desactivar vuelo rápido.
             if (forward && !lastForwardTap) {
                 if (forwardTapTimer > 0 && flightEnabled) {
                     fastFlight = !fastFlight;
@@ -210,6 +217,12 @@ public class SuperheroesClient implements ClientModInitializer {
             while (equipmentKey.wasPressed()) {
                 ClientPlayNetworking.send(
                         new EquipmentNetworking.OpenEquipmentPayload()
+                );
+            }
+
+            while (webShooterKey.wasPressed()) {
+                ClientPlayNetworking.send(
+                        new EquipmentNetworking.WebShootPayload()
                 );
             }
         });
