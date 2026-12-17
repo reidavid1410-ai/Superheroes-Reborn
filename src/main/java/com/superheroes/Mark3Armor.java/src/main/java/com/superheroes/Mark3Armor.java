@@ -2,7 +2,6 @@ package com.superheroes;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorMaterials;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
@@ -13,25 +12,25 @@ public class Mark3Armor {
 
     public static final Item MARK3_HELMET = register(
             "mark3_helmet",
-            new ArmorItem(ArmorMaterials.NETHERITE,
+            new ArmorItem(Mark3ArmorMaterial.MARK3,
                     ArmorItem.Type.HELMET, new Item.Settings())
     );
 
     public static final Item MARK3_CHESTPLATE = register(
             "mark3_chestplate",
-            new ArmorItem(ArmorMaterials.NETHERITE,
+            new ArmorItem(Mark3ArmorMaterial.MARK3,
                     ArmorItem.Type.CHESTPLATE, new Item.Settings())
     );
 
     public static final Item MARK3_LEGGINGS = register(
             "mark3_leggings",
-            new ArmorItem(ArmorMaterials.NETHERITE,
+            new ArmorItem(Mark3ArmorMaterial.MARK3,
                     ArmorItem.Type.LEGGINGS, new Item.Settings())
     );
 
     public static final Item MARK3_BOOTS = register(
             "mark3_boots",
-            new ArmorItem(ArmorMaterials.NETHERITE,
+            new ArmorItem(Mark3ArmorMaterial.MARK3,
                     ArmorItem.Type.BOOTS, new Item.Settings())
     );
 
