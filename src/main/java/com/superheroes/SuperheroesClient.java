@@ -36,19 +36,17 @@ public class SuperheroesClient implements ClientModInitializer {
 );
 
         ClientPlayNetworking.registerGlobalReceiver(
-                EquipmentNetworking.SyncEquipmentPayload.ID,
-                (payload, context) -> {
-                    context.client().execute(() -> {
-                        if (context.client().player != null) {
-                            EquipmentVisuals.update(
-                                    context.client().player.getUuid(),
-                                    payload.reactor(),
-                                    payload.webShooters()
-                            );
-                        }
-                    });
-                }
-        );
+        EquipmentNetworking.SyncEquipmentPayload.ID,
+        (payload, context) -> {
+            context.client().execute(() -> {
+                EquipmentVisuals.update(
+                        payload.playerId(),
+                        payload.reactor(),
+                        payload.webShooters()
+                );
+            });
+        }
+);
 
         // Preparar controles
         repulsorKey = KeyBindingHelper.registerKeyBinding(
