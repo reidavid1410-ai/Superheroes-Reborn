@@ -122,23 +122,24 @@ AbilityHud.initialize();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
-            if (client.player == null || client.getNetworkHandler() == null) {
-                flightEnabled = false;
-                fastFlight = false;
-                doubleTapTimer = 0;
-                forwardTapTimer = 0;
-                lastForwardTap = false;
-                lastWebSwing = false;
-                lastJump = false;
-                lastDescend = false;
-                lastBoost = false;
-                lastForward = false;
-                lastBack = false;
-                lastLeft = false;
-                lastRight = false;
-                return;
-                AbilityHud.tick();
-            }
+            AbilityHud.tick();
+
+if (client.player == null || client.getNetworkHandler() == null) {
+    flightEnabled = false;
+    fastFlight = false;
+    doubleTapTimer = 0;
+    forwardTapTimer = 0;
+    lastForwardTap = false;
+    lastWebSwing = false;
+    lastJump = false;
+    lastDescend = false;
+    lastBoost = false;
+    lastForward = false;
+    lastBack = false;
+    lastLeft = false;
+    lastRight = false;
+    return;
+}
 
             boolean jump = client.options.jumpKey.isPressed();
             boolean descend = client.options.sneakKey.isPressed();
