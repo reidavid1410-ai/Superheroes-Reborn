@@ -2,79 +2,75 @@
 package com.superheroes;
 
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
 
-public class EquipmentScreen extends Screen {
+public class EquipmentScreen extends HandledScreen<EquipmentScreenHandler> {
 
-    public EquipmentScreen() {
-        super(Text.literal("Superheroes Reborn"));
+    public EquipmentScreen(
+            EquipmentScreenHandler handler,
+            PlayerInventory inventory,
+            Text title
+    ) {
+        super(handler, inventory, title);
+        this.backgroundWidth = 176;
+        this.backgroundHeight = 166;
     }
 
     @Override
-    protected void init() {
-        int x = this.width / 2;
-        int y = this.height / 2;
+    protected void drawBackground(
+            DrawContext context,
+            float delta,
+            int mouseX,
+            int mouseY
+    ) {
+        int x = this.x;
+        int y = this.y;
 
-        addDrawableChild(ButtonWidget.builder(
-                Text.literal("CERRAR"),
-                button -> this.client.setScreen(null)
-        ).dimensions(x - 50, y + 75, 100, 22).build());
+        context.fill(
+                x, y,
+                x + backgroundWidth,
+                y + backgroundHeight,
+                0xFF101E30
+        );
+
+        context.fill(x, y, x + backgroundWidth, y + 3, 0xFF00BFFF);
+        context.fill(x, y, x + 3, y + backgroundHeight, 0xFF00BFFF);
+        context.fill(x + backgroundWidth - 3, y,
+                x + backgroundWidth, y + backgroundHeight, 0xFF00BFFF);
+        context.fill(x, y + backgroundHeight - 3,
+                x + backgroundWidth, y + backgroundHeight, 0xFF00BFFF);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX,
-                       int mouseY, float delta) {
-
-        context.fill(0, 0, width, height, 0xFF07121E);
-
-        int x = width / 2;
-        int y = height / 2;
-
-        context.fill(x - 125, y - 100, x + 125, y + 105, 0xFF101E30);
-
-        context.fill(x - 125, y - 100, x + 125, y - 97, 0xFF00BFFF);
-        context.fill(x - 125, y - 100, x - 122, y + 105, 0xFF00BFFF);
-        context.fill(x + 122, y - 100, x + 125, y + 105, 0xFF00BFFF);
-        context.fill(x - 125, y + 102, x + 125, y + 105, 0xFF00BFFF);
-
+    protected void drawForeground(
+            DrawContext context,
+            int mouseX,
+            int mouseY
+    ) {
         context.drawCenteredTextWithShadow(
                 textRenderer,
                 Text.literal("SUPERHEROES REBORN"),
-                x, y - 82, 0xFFFFFF
+                88, 7, 0xFFFFFF
         );
 
-        context.fill(x - 110, y - 50, x - 10, y + 55, 0xFF203A52);
-        context.fill(x - 110, y - 50, x - 10, y - 47, 0xFF00CFFF);
-
-        context.fill(x + 10, y - 50, x + 110, y + 55, 0xFF38252D);
-        context.fill(x + 10, y - 50, x + 110, y - 47, 0xFFFF4444);
-
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
                 Text.literal("REACTOR ARC"),
-                x - 60, y - 30, 0x55DDFF
+                65, 22, 0x55DDFF
         );
 
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
-                Text.literal("LANZA TELARAÑAS"),
-                x + 60, y - 30, 0xFFFF7777
+                Text.literal("TELARAÑAS"),
+                105, 22, 0xFFFF7777
         );
 
-        context.drawCenteredTextWithShadow(
+        context.drawTextWithShadow(
                 textRenderer,
-                Text.literal("Ranura vacía"),
-                x - 60, y + 10, 0xFFFFFF
+                Text.literal("INVENTARIO"),
+                8, 73, 0xFFFFFF
         );
-
-        context.drawCenteredTextWithShadow(
-                textRenderer,
-                Text.literal("Ranura vacía"),
-                x + 60, y + 10, 0xFFFFFF
-        );
-
-        super.render(context, mouseX, mouseY, delta);
     }
 }
