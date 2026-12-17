@@ -15,6 +15,14 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 
 public class SuperheroesClient implements ClientModInitializer {
 
+        public static boolean isFlightEnabled() {
+        return flightEnabled;
+    }
+
+    public static boolean isFastFlight() {
+        return fastFlight;
+    }
+
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
 
