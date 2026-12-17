@@ -26,6 +26,7 @@ dependencies {
     mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7"
 }
 
 processResources {
