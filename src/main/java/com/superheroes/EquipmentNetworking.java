@@ -7,18 +7,29 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public class EquipmentNetworking {
 
-    private static final Map<UUID, SimpleInventory> PLAYER_EQUIPMENT =
+    private static final Map<UUID, EquipmentState> PLAYER_EQUIPMENT =
             new ConcurrentHashMap<>();
+
+    private static class EquipmentState {
+        final SimpleInventory inventory = new SimpleInventory(2);
+        ServerPlayerEntity player;
+
+        EquipmentState() {
+            inventory.addListener(ignored -> sync(this));
+        }
+    }
 
     public record OpenEquipmentPayload() implements CustomPayload {
 
@@ -37,6 +48,48 @@ public class EquipmentNetworking {
         }
     }
 
+    public record SyncEquipmentPayload(
+            boolean reactor,
+            boolean webShooters
+    ) implements CustomPayload {
+
+        public static final Id<SyncEquipmentPayload> ID =
+                new Id<>(Identifier.of(
+                        SuperheroesMod.MOD_ID,
+                        "sync_equipment"
+                ));
+
+        public static final PacketCodec<RegistryByteBuf, SyncEquipmentPayload> CODEC =
+                PacketCodec.tuple(
+                        PacketCodecs.BOOL,
+                        SyncEquipmentPayload::reactor,
+                        PacketCodecs.BOOL,
+                        SyncEquipmentPayload::webShooters,
+                        SyncEquipmentPayload::new
+                );
+
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    private static void sync(EquipmentState state) {
+        if (state.player == null) {
+            return;
+        }
+
+        ServerPlayNetworking.send(
+                state.player,
+                new SyncEquipmentPayload(
+                        state.inventory.getStack(0)
+                                .isOf(ModItems.ARC_REACTOR),
+                        state.inventory.getStack(1)
+                                .isOf(ModItems.WEB_SHOOTERS)
+                )
+        );
+    }
+
     public static void initialize() {
 
         PayloadTypeRegistry.playC2S().register(
@@ -44,16 +97,23 @@ public class EquipmentNetworking {
                 OpenEquipmentPayload.CODEC
         );
 
+        PayloadTypeRegistry.playS2C().register(
+                SyncEquipmentPayload.ID,
+                SyncEquipmentPayload.CODEC
+        );
+
         ServerPlayNetworking.registerGlobalReceiver(
                 OpenEquipmentPayload.ID,
                 (payload, context) -> {
-                    var player = context.player();
+                    ServerPlayerEntity player = context.player();
 
-                    SimpleInventory equipmentInventory =
+                    EquipmentState state =
                             PLAYER_EQUIPMENT.computeIfAbsent(
                                     player.getUuid(),
-                                    uuid -> new SimpleInventory(2)
+                                    uuid -> new EquipmentState()
                             );
+
+                    state.player = player;
 
                     player.openHandledScreen(
                             new SimpleNamedScreenHandlerFactory(
@@ -61,11 +121,13 @@ public class EquipmentNetworking {
                                             new EquipmentScreenHandler(
                                                     syncId,
                                                     inventory,
-                                                    equipmentInventory
+                                                    state.inventory
                                             ),
                                     Text.literal("SUPERHEROES REBORN")
                             )
                     );
+
+                    sync(state);
                 }
         );
     }
