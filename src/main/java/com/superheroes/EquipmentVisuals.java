@@ -1,26 +1,37 @@
 
 package com.superheroes;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class EquipmentVisuals {
 
-    private static boolean arcReactorEquipped = false;
-    private static boolean webShootersEquipped = false;
+    private static final Map<UUID, Boolean> REACTORS =
+            new ConcurrentHashMap<>();
 
-    public static void update(boolean reactor, boolean webShooters) {
-        arcReactorEquipped = reactor;
-        webShootersEquipped = webShooters;
+    private static final Map<UUID, Boolean> WEB_SHOOTERS =
+            new ConcurrentHashMap<>();
+
+    public static void update(
+            UUID playerId,
+            boolean reactor,
+            boolean webShooters
+    ) {
+        REACTORS.put(playerId, reactor);
+        WEB_SHOOTERS.put(playerId, webShooters);
     }
 
-    public static boolean hasArcReactor() {
-        return arcReactorEquipped;
+    public static boolean hasArcReactor(UUID playerId) {
+        return REACTORS.getOrDefault(playerId, false);
     }
 
-    public static boolean hasWebShooters() {
-        return webShootersEquipped;
+    public static boolean hasWebShooters(UUID playerId) {
+        return WEB_SHOOTERS.getOrDefault(playerId, false);
     }
 
-    public static void reset() {
-        arcReactorEquipped = false;
-        webShootersEquipped = false;
+    public static void remove(UUID playerId) {
+        REACTORS.remove(playerId);
+        WEB_SHOOTERS.remove(playerId);
     }
 }
