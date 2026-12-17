@@ -13,6 +13,7 @@ public class SuperheroesMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModScreenHandlers.initialize();
+        EquipmentNetworking.initialize();
         
         ModItems.initialize();
         FlightSystem.initialize();
