@@ -65,17 +65,28 @@ public class EquipmentNetworking {
                 ));
 
         public static final PacketCodec<RegistryByteBuf, FlightControlPayload> CODEC =
-                PacketCodec.tuple(
-                        PacketCodecs.BOOL, FlightControlPayload::toggleFlight,
-                        PacketCodecs.BOOL, FlightControlPayload::jump,
-                        PacketCodecs.BOOL, FlightControlPayload::descend,
-                        PacketCodecs.BOOL, FlightControlPayload::boost,
-                        PacketCodecs.BOOL, FlightControlPayload::forward,
-                        PacketCodecs.BOOL, FlightControlPayload::back,
-                        PacketCodecs.BOOL, FlightControlPayload::left,
-                        PacketCodecs.BOOL, FlightControlPayload::right,
-                        FlightControlPayload::new
-                );
+        PacketCodec.of(
+                (payload, buf) -> {
+                    buf.writeBoolean(payload.toggleFlight());
+                    buf.writeBoolean(payload.jump());
+                    buf.writeBoolean(payload.descend());
+                    buf.writeBoolean(payload.boost());
+                    buf.writeBoolean(payload.forward());
+                    buf.writeBoolean(payload.back());
+                    buf.writeBoolean(payload.left());
+                    buf.writeBoolean(payload.right());
+                },
+                buf -> new FlightControlPayload(
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean(),
+                        buf.readBoolean()
+                )
+        );
 
         @Override
         public Id<? extends CustomPayload> getId() {
