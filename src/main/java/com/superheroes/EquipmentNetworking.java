@@ -306,13 +306,16 @@ public class EquipmentNetworking {
                                 !state.inventory.getStack(1)
                                         .isOf(ModItems.WEB_SHOOTERS)) {
                             WEB_SWINGING.remove(player.getUuid());
+                            WebSwingSystem.setSwinging(player, false);
                             return;
                         }
 
                         if (payload.active()) {
                             WEB_SWINGING.put(player.getUuid(), true);
+                            WebSwingSystem.setSwinging(player, true);
                         } else {
                             WEB_SWINGING.remove(player.getUuid());
+                            WebSwingSystem.setSwinging(player, false);
                         }
                     });
                 }
