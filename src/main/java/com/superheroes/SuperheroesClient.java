@@ -51,14 +51,12 @@ public class SuperheroesClient implements ClientModInitializer {
             }
 
             while (equipmentKey.wasPressed()) {
-                if (client.player != null) {
-                    client.player.sendMessage(Text.literal
-                    ("Menú de equipamiento en conexión..."),
-                     true
-
-                    );
-                }
-            }
+    if (client.player != null && client.getNetworkHandler() != null) {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new EquipmentNetworking.OpenEquipmentPayload()
+          );
+      }
+   }
         });
     }
 }
