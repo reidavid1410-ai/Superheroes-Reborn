@@ -17,6 +17,7 @@ public class SuperheroesMod implements ModInitializer {
         
         Mark3ArmorMaterial.initialize();
         ModItems.initialize();
+        ModEntities.initialize();
         FlightSystem.initialize();
 
         LOGGER.info("Superheroes Reborn BETA 0.1 iniciado.");
