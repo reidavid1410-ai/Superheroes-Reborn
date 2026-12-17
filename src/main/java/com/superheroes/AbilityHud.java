@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -12,35 +13,32 @@ public class AbilityHud {
     private static final int ICON_BG = 0xFF203747;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int CYAN = 0xFF55DDF5;
+    private static final int COOLDOWN = 0xAA080D13;
 
-    private static final String[] ARC_ICONS = {
-            "✦", "↑"
-    };
+    private static int webCooldownTicks = 0;
 
-    private static final String[] ARC_NAMES = {
-            "REPULSORES", "VUELO"
-    };
+    private static final String[] ARC_ICONS = {"✦", "↑"};
+    private static final String[] ARC_NAMES = {"REPULSORES", "VUELO"};
+    private static final String[] ARC_KEYS = {"G", "ESP"};
 
-    private static final String[] ARC_KEYS = {
-            "G", "ESP"
-    };
-
-    private static final String[] SPIDER_ICONS = {
-            "◎", "⌁"
-    };
-
-    private static final String[] SPIDER_NAMES = {
-            "TELARAÑA", "BALANCEO"
-    };
-
-    private static final String[] SPIDER_KEYS = {
-            "RMB", "R"
-    };
+    private static final String[] SPIDER_ICONS = {"◎", "⌁"};
+    private static final String[] SPIDER_NAMES = {"TELARAÑA", "BALANCEO"};
+    private static final String[] SPIDER_KEYS = {"RMB", "R"};
 
     public static void initialize() {
         HudRenderCallback.EVENT.register(
                 (drawContext, tickCounter) -> render(drawContext)
         );
+    }
+
+    public static void startWebCooldown() {
+        webCooldownTicks = 12;
+    }
+
+    public static void tick() {
+        if (webCooldownTicks > 0) {
+            webCooldownTicks--;
+        }
     }
 
     private static void render(DrawContext context) {
@@ -118,6 +116,28 @@ public class AbilityHud {
                     y + 8,
                     WHITE
             );
+
+            if (!hasReactor && i == 0 && webCooldownTicks > 0) {
+                context.fill(
+                        x + 5, y + 2,
+                        x + 27, y + 22,
+                        COOLDOWN
+                );
+
+                String remaining = String.format(
+                        java.util.Locale.ROOT,
+                        "%.1f",
+                        webCooldownTicks / 20.0
+                );
+
+                context.drawTextWithShadow(
+                        client.textRenderer,
+                        Text.literal(remaining + "s"),
+                        x + 34,
+                        y + 8,
+                        CYAN
+                );
+            }
         }
     }
 }
