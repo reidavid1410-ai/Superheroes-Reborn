@@ -110,6 +110,27 @@ public class EquipmentNetworking {
                         "web_shoot"
                 ));
 
+        public record WebSwingPayload(boolean active) implements CustomPayload {
+
+    public static final Id<WebSwingPayload> ID =
+            new Id<>(Identifier.of(
+                    SuperheroesMod.MOD_ID,
+                    "web_swing"
+            ));
+
+    public static final PacketCodec<RegistryByteBuf, WebSwingPayload> CODEC =
+            PacketCodec.tuple(
+                    PacketCodecs.BOOL,
+                    WebSwingPayload::active,
+                    WebSwingPayload::new
+            );
+
+    @Override
+    public Id<? extends CustomPayload> getId() {
+        return ID;
+    }
+        }
+
         public static final PacketCodec<RegistryByteBuf, WebShootPayload> CODEC =
                 PacketCodec.unit(new WebShootPayload());
 
