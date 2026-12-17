@@ -46,6 +46,35 @@ public class EquipmentNetworking {
         }
     }
 
+    public record FlightControlPayload(
+            boolean jump,
+            boolean descend,
+            boolean boost
+    ) implements CustomPayload {
+
+        public static final Id<FlightControlPayload> ID =
+                new Id<>(Identifier.of(
+                        SuperheroesMod.MOD_ID,
+                        "flight_control"
+                ));
+
+        public static final PacketCodec<RegistryByteBuf, FlightControlPayload> CODEC =
+                PacketCodec.tuple(
+                        PacketCodecs.BOOL,
+                        FlightControlPayload::jump,
+                        PacketCodecs.BOOL,
+                        FlightControlPayload::descend,
+                        PacketCodecs.BOOL,
+                        FlightControlPayload::boost,
+                        FlightControlPayload::new
+                );
+
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
     public record SyncEquipmentPayload(
             UUID playerId,
             boolean reactor,
@@ -67,11 +96,11 @@ public class EquipmentNetworking {
                         PacketCodecs.BOOL,
                         SyncEquipmentPayload::webShooters,
                         (uuid, reactor, webShooters) ->
-        new SyncEquipmentPayload(
-                UUID.fromString(uuid),
-                reactor,
-                webShooters
-        )
+                                new SyncEquipmentPayload(
+                                        UUID.fromString(uuid),
+                                        reactor,
+                                        webShooters
+                                )
                 );
 
         @Override
@@ -104,9 +133,28 @@ public class EquipmentNetworking {
                 OpenEquipmentPayload.CODEC
         );
 
+        PayloadTypeRegistry.playC2S().register(
+                FlightControlPayload.ID,
+                FlightControlPayload.CODEC
+        );
+
         PayloadTypeRegistry.playS2C().register(
                 SyncEquipmentPayload.ID,
                 SyncEquipmentPayload.CODEC
+        );
+
+        ServerPlayNetworking.registerGlobalReceiver(
+                FlightControlPayload.ID,
+                (payload, context) -> {
+                    context.server().execute(() -> {
+                        FlightSystem.updateControls(
+                                context.player(),
+                                payload.jump(),
+                                payload.descend(),
+                                payload.boost()
+                        );
+                    });
+                }
         );
 
         ServerPlayNetworking.registerGlobalReceiver(
