@@ -8,7 +8,6 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.minecraft.screen.ScreenHandlerType;
 
 public class SuperheroesClient implements ClientModInitializer {
 
