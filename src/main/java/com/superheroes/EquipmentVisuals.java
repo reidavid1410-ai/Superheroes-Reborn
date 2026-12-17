@@ -1,30 +1,26 @@
 
 package com.superheroes;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-
 public class EquipmentVisuals {
 
-    public static boolean hasArcReactor(PlayerEntity player) {
-        return getEquipment(player, 0)
-                .isOf(ModItems.ARC_REACTOR);
+    private static boolean arcReactorEquipped = false;
+    private static boolean webShootersEquipped = false;
+
+    public static void update(boolean reactor, boolean webShooters) {
+        arcReactorEquipped = reactor;
+        webShootersEquipped = webShooters;
     }
 
-    public static boolean hasWebShooters(PlayerEntity player) {
-        return getEquipment(player, 1)
-                .isOf(ModItems.WEB_SHOOTERS);
+    public static boolean hasArcReactor() {
+        return arcReactorEquipped;
     }
 
-    private static ItemStack getEquipment(
-            PlayerEntity player,
-            int slot
-    ) {
-        if (player.currentScreenHandler
-                instanceof EquipmentScreenHandler handler) {
-            return handler.getSlot(slot).getStack();
-        }
+    public static boolean hasWebShooters() {
+        return webShootersEquipped;
+    }
 
-        return ItemStack.EMPTY;
+    public static void reset() {
+        arcReactorEquipped = false;
+        webShootersEquipped = false;
     }
 }
