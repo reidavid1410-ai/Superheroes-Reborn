@@ -11,6 +11,8 @@ import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 
 public class SuperheroesClient implements ClientModInitializer {
 
@@ -43,6 +45,11 @@ public class SuperheroesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        
+        EntityRendererRegistry.register(
+        ModEntities.WEB_PROJECTILE,
+        FlyingItemEntityRenderer::new
+);
 
         HandledScreens.register(
                 ModScreenHandlers.EQUIPMENT,
