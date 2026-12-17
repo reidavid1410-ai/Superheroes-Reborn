@@ -35,6 +35,6 @@ public class ModItems {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT)
                 .register(entries -> entries.add(WEB_SHOOTERS));
 
-        Mark3Armor.initialize();
+        Mark3ArmorRegistry.initialize();
     }
 }
