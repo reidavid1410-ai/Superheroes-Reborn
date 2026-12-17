@@ -18,6 +18,10 @@ public class SuperheroesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        HandledScreens.register(
+        ModScreenHandlers.EQUIPMENT,
+        EquipmentScreen::new
+        );
 
         repulsorKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
