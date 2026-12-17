@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -27,6 +28,7 @@ public class SuperheroesClient implements ClientModInitializer {
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
     private static KeyBinding webShooterKey;
+    private static KeyBinding webSwingKey;
 
     private static boolean lastJump;
     private static boolean lastDescend;
@@ -35,6 +37,7 @@ public class SuperheroesClient implements ClientModInitializer {
     private static boolean lastBack;
     private static boolean lastLeft;
     private static boolean lastRight;
+    private static boolean lastWebSwing;
 
     private static boolean flightEnabled = false;
     private static int doubleTapTimer = 0;
@@ -45,11 +48,11 @@ public class SuperheroesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        
+
         EntityRendererRegistry.register(
-        ModEntities.WEB_PROJECTILE,
-        FlyingItemEntityRenderer::new
-);
+                ModEntities.WEB_PROJECTILE,
+                FlyingItemEntityRenderer::new
+        );
 
         HandledScreens.register(
                 ModScreenHandlers.EQUIPMENT,
@@ -106,6 +109,15 @@ public class SuperheroesClient implements ClientModInitializer {
                 )
         );
 
+        webSwingKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding(
+                        "key.superheroes_reborn.web_swing",
+                        InputUtil.Type.KEYSYM,
+                        GLFW.GLFW_KEY_R,
+                        KeyBinding.MISC_CATEGORY
+                )
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             if (client.player == null || client.getNetworkHandler() == null) {
@@ -114,6 +126,7 @@ public class SuperheroesClient implements ClientModInitializer {
                 doubleTapTimer = 0;
                 forwardTapTimer = 0;
                 lastForwardTap = false;
+                lastWebSwing = false;
                 lastJump = false;
                 lastDescend = false;
                 lastBoost = false;
@@ -212,6 +225,16 @@ public class SuperheroesClient implements ClientModInitializer {
                 lastBack = back;
                 lastLeft = left;
                 lastRight = right;
+            }
+
+            boolean swinging = webSwingKey.isPressed();
+
+            if (swinging != lastWebSwing) {
+                ClientPlayNetworking.send(
+                        new EquipmentNetworking.WebSwingPayload(swinging)
+                );
+
+                lastWebSwing = swinging;
             }
 
             while (repulsorKey.wasPressed()) {
