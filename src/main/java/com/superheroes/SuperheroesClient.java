@@ -17,6 +17,10 @@ public class SuperheroesClient implements ClientModInitializer {
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
 
+    private static Boolean lastJump = null;
+    private static Boolean lastDescend = null;
+    private static Boolean lastBoost = null;
+
     @Override
     public void onInitializeClient() {
 
@@ -26,29 +30,28 @@ public class SuperheroesClient implements ClientModInitializer {
         );
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
-        (entityType, entityRenderer, registrationHelper, context) -> {
-            if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
-                registrationHelper.register(
-                        new EquipmentRenderer(playerRenderer)
-                );
-            }
-        }
-);
+                (entityType, entityRenderer, registrationHelper, context) -> {
+                    if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
+                        registrationHelper.register(
+                                new EquipmentRenderer(playerRenderer)
+                        );
+                    }
+                }
+        );
 
         ClientPlayNetworking.registerGlobalReceiver(
-        EquipmentNetworking.SyncEquipmentPayload.ID,
-        (payload, context) -> {
-            context.client().execute(() -> {
-                EquipmentVisuals.update(
-                        payload.playerId(),
-                        payload.reactor(),
-                        payload.webShooters()
-                );
-            });
-        }
-);
+                EquipmentNetworking.SyncEquipmentPayload.ID,
+                (payload, context) -> {
+                    context.client().execute(() -> {
+                        EquipmentVisuals.update(
+                                payload.playerId(),
+                                payload.reactor(),
+                                payload.webShooters()
+                        );
+                    });
+                }
+        );
 
-        // Preparar controles
         repulsorKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
                         "key.superheroes_reborn.repulsor",
@@ -69,22 +72,46 @@ public class SuperheroesClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
+            if (client.player == null || client.getNetworkHandler() == null) {
+                lastJump = null;
+                lastDescend = null;
+                lastBoost = null;
+                return;
+            }
+
+            boolean jump = client.options.jumpKey.isPressed();
+            boolean descend = client.options.sneakKey.isPressed();
+            boolean boost = client.options.sprintKey.isPressed();
+
+            if (lastJump == null
+                    || jump != lastJump
+                    || descend != lastDescend
+                    || boost != lastBoost) {
+
+                ClientPlayNetworking.send(
+                        new EquipmentNetworking.FlightControlPayload(
+                                jump,
+                                descend,
+                                boost
+                        )
+                );
+
+                lastJump = jump;
+                lastDescend = descend;
+                lastBoost = boost;
+            }
+
             while (repulsorKey.wasPressed()) {
-                if (client.player != null) {
-                    client.player.sendMessage(
-                            Text.literal("§b¡Repulsores preparados!"),
-                            true
-                    );
-                }
+                client.player.sendMessage(
+                        Text.literal("§b¡Repulsores preparados!"),
+                        true
+                );
             }
 
             while (equipmentKey.wasPressed()) {
-                if (client.player != null
-                        && client.getNetworkHandler() != null) {
-                    ClientPlayNetworking.send(
-                            new EquipmentNetworking.OpenEquipmentPayload()
-                    );
-                }
+                ClientPlayNetworking.send(
+                        new EquipmentNetworking.OpenEquipmentPayload()
+                );
             }
         });
     }
