@@ -48,7 +48,7 @@ public class FlightSystem {
     private static void tickPlayer(ServerPlayerEntity player) {
 
         if (!player.getEquippedStack(EquipmentSlot.CHEST)
-                .isOf(Mark3ArmorRegistry.MARK3_CHESTPLATE) 
+                .isOf(Mark3ArmorRegistry.MARK3_CHESTPLATE)) {
             CONTROLS.remove(player.getUuid());
             return;
         }
@@ -56,6 +56,10 @@ public class FlightSystem {
         FlightControls controls = CONTROLS.get(player.getUuid());
 
         if (controls == null) {
+            return;
+        }
+
+        if (!controls.jump && !controls.descend && !controls.boost) {
             return;
         }
 
@@ -67,7 +71,6 @@ public class FlightSystem {
         }
 
         double speed = controls.boost ? 0.15 : 0.065;
-
         double vertical = 0;
 
         if (controls.jump) {
@@ -78,13 +81,12 @@ public class FlightSystem {
             vertical -= speed;
         }
 
-        Vec3d velocity = new Vec3d(
+        player.setVelocity(
                 horizontal.x * speed,
                 vertical,
                 horizontal.z * speed
         );
 
-        player.setVelocity(velocity);
         player.velocityModified = true;
         player.fallDistance = 0;
     }
