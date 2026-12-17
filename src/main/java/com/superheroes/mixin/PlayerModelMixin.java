@@ -44,21 +44,24 @@ public class PlayerModelMixin {
                 (PlayerEntityModel<?>)(Object)this;
 
         if (SuperheroesClient.isFastFlight()) {
-            model.body.pitch = -0.55F;
-            model.rightArm.pitch = -1.15F;
-            model.leftArm.pitch = -1.15F;
-            model.rightArm.roll = -0.12F;
-            model.leftArm.roll = 0.12F;
-            model.rightLeg.pitch = 0.65F;
-            model.leftLeg.pitch = 0.65F;
+            // Vuelo rápido: postura inclinada hacia delante.
+            model.body.pitch = -0.35F;
+
+            model.rightArm.pitch = -0.95F;
+            model.leftArm.pitch = -0.95F;
+
+            model.rightLeg.pitch = 0.35F;
+            model.leftLeg.pitch = 0.35F;
+
         } else {
+            // Suspensión: postura más vertical.
             model.body.pitch = 0.0F;
-            model.rightArm.pitch = -0.35F;
-            model.leftArm.pitch = -0.35F;
-            model.rightArm.roll = -0.08F;
-            model.leftArm.roll = 0.08F;
-            model.rightLeg.pitch = 0.12F;
-            model.leftLeg.pitch = 0.12F;
+
+            model.rightArm.pitch = -0.25F;
+            model.leftArm.pitch = -0.25F;
+
+            model.rightLeg.pitch = 0.10F;
+            model.leftLeg.pitch = 0.10F;
         }
     }
 }
