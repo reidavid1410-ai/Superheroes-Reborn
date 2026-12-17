@@ -55,7 +55,8 @@ public class EquipmentNetworking {
             boolean forward,
             boolean back,
             boolean left,
-            boolean right
+            boolean right,
+            boolean fastFlight
     ) implements CustomPayload {
 
         public static final Id<FlightControlPayload> ID =
@@ -65,28 +66,30 @@ public class EquipmentNetworking {
                 ));
 
         public static final PacketCodec<RegistryByteBuf, FlightControlPayload> CODEC =
-        PacketCodec.of(
-                (payload, buf) -> {
-                    buf.writeBoolean(payload.toggleFlight());
-                    buf.writeBoolean(payload.jump());
-                    buf.writeBoolean(payload.descend());
-                    buf.writeBoolean(payload.boost());
-                    buf.writeBoolean(payload.forward());
-                    buf.writeBoolean(payload.back());
-                    buf.writeBoolean(payload.left());
-                    buf.writeBoolean(payload.right());
-                },
-                buf -> new FlightControlPayload(
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean(),
-                        buf.readBoolean()
-                )
-        );
+                PacketCodec.of(
+                        (payload, buf) -> {
+                            buf.writeBoolean(payload.toggleFlight());
+                            buf.writeBoolean(payload.jump());
+                            buf.writeBoolean(payload.descend());
+                            buf.writeBoolean(payload.boost());
+                            buf.writeBoolean(payload.forward());
+                            buf.writeBoolean(payload.back());
+                            buf.writeBoolean(payload.left());
+                            buf.writeBoolean(payload.right());
+                            buf.writeBoolean(payload.fastFlight());
+                        },
+                        buf -> new FlightControlPayload(
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean(),
+                                buf.readBoolean()
+                        )
+                );
 
         @Override
         public Id<? extends CustomPayload> getId() {
@@ -175,7 +178,8 @@ public class EquipmentNetworking {
                                 payload.forward(),
                                 payload.back(),
                                 payload.left(),
-                                payload.right()
+                                payload.right(),
+                                payload.fastFlight()
                         );
                     });
                 }
