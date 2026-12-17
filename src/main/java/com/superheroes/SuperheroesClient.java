@@ -8,6 +8,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class SuperheroesClient implements ClientModInitializer {
 
@@ -20,6 +21,21 @@ public class SuperheroesClient implements ClientModInitializer {
         ModScreenHandlers.EQUIPMENT,
         EquipmentScreen::new
         );
+        
+        ClientPlayNetworking.registerGlobalReceiver(
+        EquipmentNetworking.SyncEquipmentPayload.ID,
+        (payload, context) -> {
+            context.client().execute(() -> {
+                if (context.client().player != null) {
+                    EquipmentVisuals.update(
+                            context.client().player.getUuid(),
+                            payload.reactor(),
+                            payload.webShooters()
+                    );
+                }
+            });
+        }
+);
 
         repulsorKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
