@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -14,6 +15,11 @@ public class ModItems {
             new Item(new Item.Settings().maxCount(1))
     );
 
+    public static final Item WEB_SHOOTERS = register(
+            "web_shooters",
+            new Item(new Item.Settings().maxCount(1))
+    );
+
     private static Item register(String name, Item item) {
         return Registry.register(
                 Registries.ITEM,
@@ -25,6 +31,9 @@ public class ModItems {
     public static void initialize() {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS)
                 .register(entries -> entries.add(ARC_REACTOR));
+
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT)
+                .register(entries -> entries.add(WEB_SHOOTERS));
 
         Mark3Armor.initialize();
     }
