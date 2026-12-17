@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
@@ -18,8 +17,8 @@ public class WebSwingSystem {
             new ConcurrentHashMap<>();
 
     private static class SwingData {
-        Vec3d anchor;
-        double ropeLength;
+        final Vec3d anchor;
+        final double ropeLength;
 
         SwingData(Vec3d anchor, double ropeLength) {
             this.anchor = anchor;
@@ -40,8 +39,6 @@ public class WebSwingSystem {
             ServerPlayerEntity player,
             boolean active
     ) {
-        UUID id = player.getUuid();
-
         if (!active) {
             release(player);
             return;
@@ -62,7 +59,7 @@ public class WebSwingSystem {
         }
 
         ACTIVE_SWINGS.put(
-                id,
+                player.getUuid(),
                 new SwingData(anchor, distance)
         );
 
@@ -101,7 +98,7 @@ public class WebSwingSystem {
 
         Vec3d radial = ropeDirection.normalize();
 
-        // Gravedad aplicada sobre el movimiento del péndulo.
+        // Gravedad tangencial: genera el movimiento del péndulo.
         Vec3d gravity = new Vec3d(0.0, -0.08, 0.0);
         Vec3d tangentialGravity = gravity.subtract(
                 radial.multiply(gravity.dotProduct(radial))
@@ -109,26 +106,40 @@ public class WebSwingSystem {
 
         velocity = velocity.add(tangentialGravity);
 
-        // Elimina la velocidad que empujaría hacia fuera de la cuerda.
-        double outwardSpeed = velocity.dotProduct(radial);
+        // Dirección de la cámara proyectada sobre el plano de la cuerda.
+        Vec3d look = player.getRotationVec(1.0F);
+        Vec3d steering = look.subtract(
+                radial.multiply(look.dotProduct(radial))
+        );
 
-        if (outwardSpeed > 0) {
-            velocity = velocity.subtract(
-                    radial.multiply(outwardSpeed)
+        if (steering.lengthSquared() > 0.001) {
+            velocity = velocity.add(
+                    steering.normalize().multiply(0.012)
             );
         }
 
-        // Mantiene la longitud de la cuerda sin detener el impulso.
+        // Evita que el jugador se aleje de la cuerda.
+        double radialSpeed = velocity.dotProduct(radial);
+
+        if (radialSpeed > 0) {
+            velocity = velocity.subtract(
+                    radial.multiply(radialSpeed)
+            );
+        }
+
+        // Corrige la longitud de la cuerda conservando el impulso.
         if (distance > swing.ropeLength) {
             double excess = distance - swing.ropeLength;
 
-            velocity = velocity.subtract(
-                    radial.multiply(excess * 0.35)
+            Vec3d correctedPosition = position.subtract(
+                    radial.multiply(excess)
             );
+
+            player.setPosition(correctedPosition);
         }
 
-        // Amortiguación ligera para evitar oscilaciones inestables.
-        velocity = velocity.multiply(0.995);
+        // Reduce ligeramente la pérdida de velocidad.
+        velocity = velocity.multiply(0.998);
 
         player.setVelocity(velocity);
         player.velocityModified = true;
