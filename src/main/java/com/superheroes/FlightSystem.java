@@ -26,6 +26,8 @@ public class FlightSystem {
         boolean back;
         boolean left;
         boolean right;
+        boolean fastFlight;
+        Vec3d velocity = Vec3d.ZERO;
     }
 
     public static void initialize() {
@@ -46,7 +48,8 @@ public class FlightSystem {
             boolean forward,
             boolean back,
             boolean left,
-            boolean right
+            boolean right,
+            boolean fastFlight
     ) {
         FlightControls controls = CONTROLS.computeIfAbsent(
                 player.getUuid(),
@@ -56,12 +59,17 @@ public class FlightSystem {
         if (!player.getEquippedStack(EquipmentSlot.CHEST)
                 .isOf(Mark3ArmorRegistry.MARK3_CHESTPLATE)) {
             controls.enabled = false;
+            controls.velocity = Vec3d.ZERO;
             player.setNoGravity(false);
             return;
         }
 
         if (toggleFlight) {
             controls.enabled = !controls.enabled;
+
+            if (!controls.enabled) {
+                controls.velocity = Vec3d.ZERO;
+            }
         }
 
         controls.jump = jump;
@@ -71,6 +79,7 @@ public class FlightSystem {
         controls.back = back;
         controls.left = left;
         controls.right = right;
+        controls.fastFlight = fastFlight;
 
         player.setNoGravity(controls.enabled);
     }
@@ -134,24 +143,33 @@ public class FlightSystem {
             movement = movement.normalize();
         }
 
-        double speed = controls.boost ? 0.90 : 0.28;
+        double maxSpeed = controls.fastFlight ? 1.25 : 0.38;
+        double acceleration = controls.fastFlight ? 0.16 : 0.09;
 
-        double vertical = 0;
+        Vec3d targetVelocity = movement.multiply(maxSpeed);
+
+        double verticalTarget = 0;
 
         if (controls.jump) {
-            vertical = controls.boost ? 0.75 : 0.22;
+            verticalTarget = controls.boost ? 0.55 : 0.24;
         }
 
         if (controls.descend) {
-            vertical = controls.boost ? -0.65 : -0.18;
+            verticalTarget = controls.boost ? -0.50 : -0.20;
         }
 
-        player.setVelocity(
-                movement.x * speed,
-                vertical,
-                movement.z * speed
+        targetVelocity = new Vec3d(
+                targetVelocity.x,
+                verticalTarget,
+                targetVelocity.z
         );
 
+        controls.velocity = controls.velocity.lerp(
+                targetVelocity,
+                acceleration
+        );
+
+        player.setVelocity(controls.velocity);
         player.velocityModified = true;
         player.fallDistance = 0;
 
@@ -159,6 +177,7 @@ public class FlightSystem {
         Vec3d pos = player.getPos();
 
         if (world.getTime() % 2 == 0) {
+
             // Propulsores de las botas.
             for (double side : new double[]{-0.16, 0.16}) {
                 double bootX = pos.x + rightVector.x * side;
@@ -198,12 +217,21 @@ public class FlightSystem {
             }
         }
 
-        // Ráfaga adicional al activar el boost.
+        // Ráfaga adicional durante el boost.
         if (controls.boost && world.getTime() % 2 == 0) {
             world.spawnParticles(
                     ParticleTypes.SOUL_FIRE_FLAME,
                     pos.x, pos.y + 0.12, pos.z,
                     6, 0.12, 0.04, 0.12, 0.035
+            );
+        }
+
+        // Mayor intensidad de propulsores en vuelo rápido.
+        if (controls.fastFlight && world.getTime() % 2 == 0) {
+            world.spawnParticles(
+                    ParticleTypes.FLAME,
+                    pos.x, pos.y + 0.15, pos.z,
+                    5, 0.10, 0.08, 0.10, 0.04
             );
         }
     }
