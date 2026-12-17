@@ -7,7 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
 public class FlightSystem {
@@ -70,11 +72,7 @@ public class FlightSystem {
         controls.left = left;
         controls.right = right;
 
-        if (controls.enabled) {
-            player.setNoGravity(true);
-        } else {
-            player.setNoGravity(false);
-        }
+        player.setNoGravity(controls.enabled);
     }
 
     private static void tickPlayer(ServerPlayerEntity player) {
@@ -136,16 +134,16 @@ public class FlightSystem {
             movement = movement.normalize();
         }
 
-        double speed = controls.boost ? 0.75 : 0.28;
+        double speed = controls.boost ? 0.90 : 0.28;
 
         double vertical = 0;
 
         if (controls.jump) {
-            vertical = controls.boost ? 0.55 : 0.22;
+            vertical = controls.boost ? 0.75 : 0.22;
         }
 
         if (controls.descend) {
-            vertical = controls.boost ? -0.45 : -0.18;
+            vertical = controls.boost ? -0.65 : -0.18;
         }
 
         player.setVelocity(
@@ -156,5 +154,57 @@ public class FlightSystem {
 
         player.velocityModified = true;
         player.fallDistance = 0;
+
+        ServerWorld world = player.getServerWorld();
+        Vec3d pos = player.getPos();
+
+        if (world.getTime() % 2 == 0) {
+            // Propulsores de las botas.
+            for (double side : new double[]{-0.16, 0.16}) {
+                double bootX = pos.x + rightVector.x * side;
+                double bootZ = pos.z + rightVector.z * side;
+
+                world.spawnParticles(
+                        ParticleTypes.FLAME,
+                        bootX, pos.y + 0.08, bootZ,
+                        2, 0.025, 0.025, 0.025, 0.015
+                );
+
+                world.spawnParticles(
+                        ParticleTypes.END_ROD,
+                        bootX, pos.y + 0.05, bootZ,
+                        1, 0.015, 0.025, 0.015, 0.01
+                );
+            }
+
+            // Repulsores de energía en las manos.
+            for (double side : new double[]{-0.38, 0.38}) {
+                double handX = pos.x + rightVector.x * side
+                        + forwardVector.x * 0.28;
+                double handZ = pos.z + rightVector.z * side
+                        + forwardVector.z * 0.28;
+
+                world.spawnParticles(
+                        ParticleTypes.SOUL_FIRE_FLAME,
+                        handX, pos.y + 1.05, handZ,
+                        2, 0.015, 0.015, 0.015, 0.005
+                );
+
+                world.spawnParticles(
+                        ParticleTypes.END_ROD,
+                        handX, pos.y + 1.05, handZ,
+                        1, 0.01, 0.01, 0.01, 0.005
+                );
+            }
+        }
+
+        // Ráfaga adicional al activar el boost.
+        if (controls.boost && world.getTime() % 2 == 0) {
+            world.spawnParticles(
+                    ParticleTypes.SOUL_FIRE_FLAME,
+                    pos.x, pos.y + 0.12, pos.z,
+                    6, 0.12, 0.04, 0.12, 0.035
+            );
+        }
     }
 }
