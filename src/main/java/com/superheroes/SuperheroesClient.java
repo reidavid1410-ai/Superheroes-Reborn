@@ -29,6 +29,10 @@ public class SuperheroesClient implements ClientModInitializer {
     private static boolean flightEnabled = false;
     private static int doubleTapTimer = 0;
 
+    private static boolean fastFlight = false;
+    private static int forwardTapTimer = 0;
+    private static boolean lastForwardTap = false;
+
     @Override
     public void onInitializeClient() {
 
@@ -82,7 +86,10 @@ public class SuperheroesClient implements ClientModInitializer {
 
             if (client.player == null || client.getNetworkHandler() == null) {
                 flightEnabled = false;
+                fastFlight = false;
                 doubleTapTimer = 0;
+                forwardTapTimer = 0;
+                lastForwardTap = false;
                 lastJump = false;
                 lastDescend = false;
                 lastBoost = false;
@@ -108,22 +115,50 @@ public class SuperheroesClient implements ClientModInitializer {
                 doubleTapTimer--;
             }
 
+            if (forwardTapTimer > 0) {
+                forwardTapTimer--;
+            }
+
+            // Doble espacio: activar o desactivar vuelo.
             if (jump && !lastJump) {
                 if (doubleTapTimer > 0) {
                     flightEnabled = !flightEnabled;
                     toggleFlight = true;
                     doubleTapTimer = 0;
 
+                    if (!flightEnabled) {
+                        fastFlight = false;
+                    }
+
                     client.player.sendMessage(
                             Text.literal(flightEnabled
                                     ? "§b¡Propulsores activados!"
-                                    : "§7Propulsores desactivados!"),
+                                    : "§7¡Propulsores desactivados!"),
                             true
                     );
                 } else {
                     doubleTapTimer = 8;
                 }
             }
+
+            // Doble W: activar o desactivar vuelo rápido.
+            if (forward && !lastForwardTap) {
+                if (forwardTapTimer > 0 && flightEnabled) {
+                    fastFlight = !fastFlight;
+                    forwardTapTimer = 0;
+
+                    client.player.sendMessage(
+                            Text.literal(fastFlight
+                                    ? "§b¡Vuelo rápido activado!"
+                                    : "§7Vuelo normal activado!"),
+                            true
+                    );
+                } else {
+                    forwardTapTimer = 10;
+                }
+            }
+
+            lastForwardTap = forward;
 
             if (toggleFlight
                     || jump != lastJump
@@ -143,7 +178,8 @@ public class SuperheroesClient implements ClientModInitializer {
                                 forward,
                                 back,
                                 left,
-                                right
+                                right,
+                                fastFlight
                         )
                 );
 
