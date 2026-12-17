@@ -254,10 +254,12 @@ AbilityHud.initialize();
             }
 
             while (webShooterKey.wasPressed()) {
-                ClientPlayNetworking.send(
-                        new EquipmentNetworking.WebShootPayload()
-                );
-            }
+    AbilityHud.startWebCooldown();
+
+    ClientPlayNetworking.send(
+            new EquipmentNetworking.WebShootPayload()
+    );
+}  
         });
     }
 }
