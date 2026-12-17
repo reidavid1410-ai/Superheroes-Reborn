@@ -60,13 +60,18 @@ public class EquipmentNetworking {
 
         public static final PacketCodec<RegistryByteBuf, SyncEquipmentPayload> CODEC =
                 PacketCodec.tuple(
-                        net.minecraft.network.codec.Uuids.PACKET_CODEC,
-                        SyncEquipmentPayload::playerId,
+                        PacketCodecs.STRING,
+                        payload -> payload.playerId().toString(),
                         PacketCodecs.BOOL,
                         SyncEquipmentPayload::reactor,
                         PacketCodecs.BOOL,
                         SyncEquipmentPayload::webShooters,
-                        SyncEquipmentPayload::new
+                        (uuid, reactor, webShooters) ->
+        new SyncEquipmentPayload(
+                UUID.fromString(uuid),
+                reactor,
+                webShooters
+        )
                 );
 
         @Override
