@@ -1,6 +1,10 @@
 
 package com.superheroes;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryByteBuf;
@@ -12,6 +16,9 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public class EquipmentNetworking {
+
+    private static final Map<UUID, SimpleInventory> PLAYER_EQUIPMENT =
+            new ConcurrentHashMap<>();
 
     public record OpenEquipmentPayload() implements CustomPayload {
 
@@ -40,13 +47,21 @@ public class EquipmentNetworking {
         ServerPlayNetworking.registerGlobalReceiver(
                 OpenEquipmentPayload.ID,
                 (payload, context) -> {
-                    context.player().openHandledScreen(
+                    var player = context.player();
+
+                    SimpleInventory equipmentInventory =
+                            PLAYER_EQUIPMENT.computeIfAbsent(
+                                    player.getUuid(),
+                                    uuid -> new SimpleInventory(2)
+                            );
+
+                    player.openHandledScreen(
                             new SimpleNamedScreenHandlerFactory(
-                                    (syncId, inventory, player) ->
+                                    (syncId, inventory, serverPlayer) ->
                                             new EquipmentScreenHandler(
                                                     syncId,
                                                     inventory,
-                                                    new SimpleInventory(2)
+                                                    equipmentInventory
                                             ),
                                     Text.literal("SUPERHEROES REBORN")
                             )
