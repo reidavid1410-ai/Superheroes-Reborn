@@ -52,7 +52,10 @@ public class SuperheroesClient implements ClientModInitializer {
         EntityRendererRegistry.register(
                 ModEntities.WEB_PROJECTILE,
                 FlyingItemEntityRenderer::new
-        );
+
+               AbilityHud.initialize();
+        
+        ) 
 
         HandledScreens.register(
                 ModScreenHandlers.EQUIPMENT,
