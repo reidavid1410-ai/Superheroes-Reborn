@@ -269,7 +269,60 @@ public class EquipmentNetworking {
         );
 
         ServerPlayNetworking.registerGlobalReceiver(
-                OpenEquipmentPayload.ID,
+        WebShootPayload.ID,
+        (payload, context) -> {
+            context.server().execute(() -> {
+                ServerPlayerEntity player = context.player();
+
+                EquipmentState state =
+                        PLAYER_EQUIPMENT.get(player.getUuid());
+
+                if (state == null ||
+                        !state.inventory.getStack(1)
+                                .isOf(ModItems.WEB_SHOOTERS)) {
+                    return;
+                }
+
+                int cooldown = WEB_COOLDOWNS.getOrDefault(
+                        player.getUuid(), 0
+                );
+
+                if (cooldown > player.age) {
+                    return;
+                }
+
+                WEB_COOLDOWNS.put(
+                        player.getUuid(),
+                        player.age + 12
+                );
+
+                WebProjectileEntity projectile =
+                        new WebProjectileEntity(
+                                ModEntities.WEB_PROJECTILE,
+                                player.getWorld()
+                        );
+
+                projectile.setOwner(player);
+
+                projectile.setPosition(
+                        player.getX(),
+                        player.getEyeY() - 0.15,
+                        player.getZ()
+                );
+
+                projectile.setVelocity(
+                        player,
+                        player.getPitch(),
+                        player.getYaw(),
+                        0.0F,
+                        1.8F,
+                        0.5F
+                );
+
+                player.getWorld().spawnEntity(projectile);
+            });
+        }
+);
                 (payload, context) -> {
                     ServerPlayerEntity player = context.player();
 
