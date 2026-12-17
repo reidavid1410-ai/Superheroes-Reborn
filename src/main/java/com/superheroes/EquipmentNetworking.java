@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import java.util.Map;
@@ -47,9 +48,14 @@ public class EquipmentNetworking {
     }
 
     public record FlightControlPayload(
+            boolean toggleFlight,
             boolean jump,
             boolean descend,
-            boolean boost
+            boolean boost,
+            boolean forward,
+            boolean back,
+            boolean left,
+            boolean right
     ) implements CustomPayload {
 
         public static final Id<FlightControlPayload> ID =
@@ -60,12 +66,14 @@ public class EquipmentNetworking {
 
         public static final PacketCodec<RegistryByteBuf, FlightControlPayload> CODEC =
                 PacketCodec.tuple(
-                        PacketCodecs.BOOL,
-                        FlightControlPayload::jump,
-                        PacketCodecs.BOOL,
-                        FlightControlPayload::descend,
-                        PacketCodecs.BOOL,
-                        FlightControlPayload::boost,
+                        PacketCodecs.BOOL, FlightControlPayload::toggleFlight,
+                        PacketCodecs.BOOL, FlightControlPayload::jump,
+                        PacketCodecs.BOOL, FlightControlPayload::descend,
+                        PacketCodecs.BOOL, FlightControlPayload::boost,
+                        PacketCodecs.BOOL, FlightControlPayload::forward,
+                        PacketCodecs.BOOL, FlightControlPayload::back,
+                        PacketCodecs.BOOL, FlightControlPayload::left,
+                        PacketCodecs.BOOL, FlightControlPayload::right,
                         FlightControlPayload::new
                 );
 
@@ -149,9 +157,14 @@ public class EquipmentNetworking {
                     context.server().execute(() -> {
                         FlightSystem.updateControls(
                                 context.player(),
+                                payload.toggleFlight(),
                                 payload.jump(),
                                 payload.descend(),
-                                payload.boost()
+                                payload.boost(),
+                                payload.forward(),
+                                payload.back(),
+                                payload.left(),
+                                payload.right()
                         );
                     });
                 }
