@@ -3,12 +3,13 @@ package com.superheroes;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class SuperheroesClient implements ClientModInitializer {
 
@@ -17,26 +18,28 @@ public class SuperheroesClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        HandledScreens.register(
-        ModScreenHandlers.EQUIPMENT,
-        EquipmentScreen::new
-        );
-        
-        ClientPlayNetworking.registerGlobalReceiver(
-        EquipmentNetworking.SyncEquipmentPayload.ID,
-        (payload, context) -> {
-            context.client().execute(() -> {
-                if (context.client().player != null) {
-                    EquipmentVisuals.update(
-                            context.client().player.getUuid(),
-                            payload.reactor(),
-                            payload.webShooters()
-                    );
-                }
-            });
-        }
-);
 
+        HandledScreens.register(
+                ModScreenHandlers.EQUIPMENT,
+                EquipmentScreen::new
+        );
+
+        ClientPlayNetworking.registerGlobalReceiver(
+                EquipmentNetworking.SyncEquipmentPayload.ID,
+                (payload, context) -> {
+                    context.client().execute(() -> {
+                        if (context.client().player != null) {
+                            EquipmentVisuals.update(
+                                    context.client().player.getUuid(),
+                                    payload.reactor(),
+                                    payload.webShooters()
+                            );
+                        }
+                    });
+                }
+        );
+
+        // Preparar controles
         repulsorKey = KeyBindingHelper.registerKeyBinding(
                 new KeyBinding(
                         "key.superheroes_reborn.repulsor",
@@ -67,12 +70,13 @@ public class SuperheroesClient implements ClientModInitializer {
             }
 
             while (equipmentKey.wasPressed()) {
-    if (client.player != null && client.getNetworkHandler() != null) {
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
-                new EquipmentNetworking.OpenEquipmentPayload()
-          );
-      }
-   }
+                if (client.player != null
+                        && client.getNetworkHandler() != null) {
+                    ClientPlayNetworking.send(
+                            new EquipmentNetworking.OpenEquipmentPayload()
+                    );
+                }
+            }
         });
     }
 }
