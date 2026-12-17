@@ -1,3 +1,4 @@
+
 package com.superheroes;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -17,9 +18,16 @@ public class SuperheroesClient implements ClientModInitializer {
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
 
-    private static Boolean lastJump = null;
-    private static Boolean lastDescend = null;
-    private static Boolean lastBoost = null;
+    private static boolean lastJump;
+    private static boolean lastDescend;
+    private static boolean lastBoost;
+    private static boolean lastForward;
+    private static boolean lastBack;
+    private static boolean lastLeft;
+    private static boolean lastRight;
+
+    private static boolean flightEnabled = false;
+    private static int doubleTapTimer = 0;
 
     @Override
     public void onInitializeClient() {
@@ -73,9 +81,15 @@ public class SuperheroesClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             if (client.player == null || client.getNetworkHandler() == null) {
-                lastJump = null;
-                lastDescend = null;
-                lastBoost = null;
+                flightEnabled = false;
+                doubleTapTimer = 0;
+                lastJump = false;
+                lastDescend = false;
+                lastBoost = false;
+                lastForward = false;
+                lastBack = false;
+                lastLeft = false;
+                lastRight = false;
                 return;
             }
 
@@ -83,22 +97,63 @@ public class SuperheroesClient implements ClientModInitializer {
             boolean descend = client.options.sneakKey.isPressed();
             boolean boost = client.options.sprintKey.isPressed();
 
-            if (lastJump == null
+            boolean forward = client.options.forwardKey.isPressed();
+            boolean back = client.options.backKey.isPressed();
+            boolean left = client.options.leftKey.isPressed();
+            boolean right = client.options.rightKey.isPressed();
+
+            boolean toggleFlight = false;
+
+            if (doubleTapTimer > 0) {
+                doubleTapTimer--;
+            }
+
+            if (jump && !lastJump) {
+                if (doubleTapTimer > 0) {
+                    flightEnabled = !flightEnabled;
+                    toggleFlight = true;
+                    doubleTapTimer = 0;
+
+                    client.player.sendMessage(
+                            Text.literal(flightEnabled
+                                    ? "§b¡Propulsores activados!"
+                                    : "§7Propulsores desactivados!"),
+                            true
+                    );
+                } else {
+                    doubleTapTimer = 8;
+                }
+            }
+
+            if (toggleFlight
                     || jump != lastJump
                     || descend != lastDescend
-                    || boost != lastBoost) {
+                    || boost != lastBoost
+                    || forward != lastForward
+                    || back != lastBack
+                    || left != lastLeft
+                    || right != lastRight) {
 
                 ClientPlayNetworking.send(
                         new EquipmentNetworking.FlightControlPayload(
+                                toggleFlight,
                                 jump,
                                 descend,
-                                boost
+                                boost,
+                                forward,
+                                back,
+                                left,
+                                right
                         )
                 );
 
                 lastJump = jump;
                 lastDescend = descend;
                 lastBoost = boost;
+                lastForward = forward;
+                lastBack = back;
+                lastLeft = left;
+                lastRight = right;
             }
 
             while (repulsorKey.wasPressed()) {
