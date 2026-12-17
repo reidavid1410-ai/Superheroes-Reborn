@@ -53,7 +53,11 @@ public class SuperheroesClient implements ClientModInitializer {
 
             while (equipmentKey.wasPressed()) {
                 if (client.player != null) {
-                    client.setScreen(new EquipmentScreen());
+                    client.player.sendMessage(Text.literal
+                    ("Menú de equipamiento en conexión..."),
+                     true
+
+                    );
                 }
             }
         });
