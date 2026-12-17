@@ -48,7 +48,7 @@ public class FlightSystem {
     private static void tickPlayer(ServerPlayerEntity player) {
 
         if (!player.getEquippedStack(EquipmentSlot.CHEST)
-                .isOf(ModItems.MARK3_CHESTPLATE)) {
+                .isOf(Mark3ArmorRegistry.MARK3_CHESTPLATE) 
             CONTROLS.remove(player.getUuid());
             return;
         }
