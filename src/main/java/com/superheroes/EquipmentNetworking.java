@@ -7,7 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.block.Blocks;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -17,8 +16,6 @@ import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 
 public class EquipmentNetworking {
 
@@ -26,6 +23,9 @@ public class EquipmentNetworking {
             new ConcurrentHashMap<>();
 
     private static final Map<UUID, Integer> WEB_COOLDOWNS =
+            new ConcurrentHashMap<>();
+
+    private static final Map<UUID, Boolean> WEB_SWINGING =
             new ConcurrentHashMap<>();
 
     private static class EquipmentState {
@@ -110,29 +110,28 @@ public class EquipmentNetworking {
                         "web_shoot"
                 ));
 
-        public record WebSwingPayload(boolean active) implements CustomPayload {
-
-    public static final Id<WebSwingPayload> ID =
-            new Id<>(Identifier.of(
-                    SuperheroesMod.MOD_ID,
-                    "web_swing"
-            ));
-
-    public static final PacketCodec<RegistryByteBuf, WebSwingPayload> CODEC =
-            PacketCodec.tuple(
-                    PacketCodecs.BOOL,
-                    WebSwingPayload::active,
-                    WebSwingPayload::new
-            );
-
-    @Override
-    public Id<? extends CustomPayload> getId() {
-        return ID;
-    }
-        }
-
         public static final PacketCodec<RegistryByteBuf, WebShootPayload> CODEC =
                 PacketCodec.unit(new WebShootPayload());
+
+        @Override
+        public Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public record WebSwingPayload(boolean active) implements CustomPayload {
+        public static final Id<WebSwingPayload> ID =
+                new Id<>(Identifier.of(
+                        SuperheroesMod.MOD_ID,
+                        "web_swing"
+                ));
+
+        public static final PacketCodec<RegistryByteBuf, WebSwingPayload> CODEC =
+                PacketCodec.tuple(
+                        PacketCodecs.BOOL,
+                        WebSwingPayload::active,
+                        WebSwingPayload::new
+                );
 
         @Override
         public Id<? extends CustomPayload> getId() {
@@ -208,6 +207,11 @@ public class EquipmentNetworking {
                 WebShootPayload.CODEC
         );
 
+        PayloadTypeRegistry.playC2S().register(
+                WebSwingPayload.ID,
+                WebSwingPayload.CODEC
+        );
+
         PayloadTypeRegistry.playS2C().register(
                 SyncEquipmentPayload.ID,
                 SyncEquipmentPayload.CODEC
@@ -248,10 +252,9 @@ public class EquipmentNetworking {
                             return;
                         }
 
-                        int cooldown =
-                                WEB_COOLDOWNS.getOrDefault(
-                                        player.getUuid(), 0
-                                );
+                        int cooldown = WEB_COOLDOWNS.getOrDefault(
+                                player.getUuid(), 0
+                        );
 
                         if (cooldown > player.age) {
                             return;
@@ -262,88 +265,61 @@ public class EquipmentNetworking {
                                 player.age + 12
                         );
 
-                        HitResult hit = player.raycast(
-                                20.0,
-                                1.0F,
-                                false
+                        WebProjectileEntity projectile =
+                                new WebProjectileEntity(
+                                        ModEntities.WEB_PROJECTILE,
+                                        player.getWorld()
+                                );
+
+                        projectile.setOwner(player);
+
+                        projectile.setPosition(
+                                player.getX(),
+                                player.getEyeY() - 0.15,
+                                player.getZ()
                         );
 
-                        if (hit instanceof BlockHitResult blockHit
-                                && hit.getType() == HitResult.Type.BLOCK) {
+                        projectile.setVelocity(
+                                player,
+                                player.getPitch(),
+                                player.getYaw(),
+                                0.0F,
+                                1.8F,
+                                0.5F
+                        );
 
-                            var targetPos =
-                                    blockHit.getBlockPos()
-                                            .offset(blockHit.getSide());
+                        player.getWorld().spawnEntity(projectile);
+                    });
+                }
+        );
 
-                            if (player.getWorld()
-                                    .getBlockState(targetPos)
-                                    .isReplaceable()) {
+        ServerPlayNetworking.registerGlobalReceiver(
+                WebSwingPayload.ID,
+                (payload, context) -> {
+                    context.server().execute(() -> {
+                        ServerPlayerEntity player = context.player();
 
-                                player.getWorld().setBlockState(
-                                        targetPos,
-                                        Blocks.COBWEB.getDefaultState()
-                                );
-                            }
+                        EquipmentState state =
+                                PLAYER_EQUIPMENT.get(player.getUuid());
+
+                        if (state == null ||
+                                !state.inventory.getStack(1)
+                                        .isOf(ModItems.WEB_SHOOTERS)) {
+                            WEB_SWINGING.remove(player.getUuid());
+                            return;
+                        }
+
+                        if (payload.active()) {
+                            WEB_SWINGING.put(player.getUuid(), true);
+                        } else {
+                            WEB_SWINGING.remove(player.getUuid());
                         }
                     });
                 }
         );
 
         ServerPlayNetworking.registerGlobalReceiver(
-        WebShootPayload.ID,
-        (payload, context) -> {
-            context.server().execute(() -> {
-                ServerPlayerEntity player = context.player();
-
-                EquipmentState state =
-                        PLAYER_EQUIPMENT.get(player.getUuid());
-
-                if (state == null ||
-                        !state.inventory.getStack(1)
-                                .isOf(ModItems.WEB_SHOOTERS)) {
-                    return;
-                }
-
-                int cooldown = WEB_COOLDOWNS.getOrDefault(
-                        player.getUuid(), 0
-                );
-
-                if (cooldown > player.age) {
-                    return;
-                }
-
-                WEB_COOLDOWNS.put(
-                        player.getUuid(),
-                        player.age + 12
-                );
-
-                WebProjectileEntity projectile =
-                        new WebProjectileEntity(
-                                ModEntities.WEB_PROJECTILE,
-                                player.getWorld()
-                        );
-
-                projectile.setOwner(player);
-
-                projectile.setPosition(
-                        player.getX(),
-                        player.getEyeY() - 0.15,
-                        player.getZ()
-                );
-
-                projectile.setVelocity(
-                        player,
-                        player.getPitch(),
-                        player.getYaw(),
-                        0.0F,
-                        1.8F,
-                        0.5F
-                );
-
-                player.getWorld().spawnEntity(projectile);
-            });
-        }
-);
+                OpenEquipmentPayload.ID,
                 (payload, context) -> {
                     ServerPlayerEntity player = context.player();
 
