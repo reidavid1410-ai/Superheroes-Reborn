@@ -18,7 +18,7 @@ public class SuperheroesClient implements ClientModInitializer {
                         "key.superheroes_reborn.repulsor",
                         InputUtil.Type.KEYSYM,
                         GLFW.GLFW_KEY_G,
-                        KeyBinding.Category.MISC
+                        KeyBinding.MISC_CATEGORY
                 )
         );
 
