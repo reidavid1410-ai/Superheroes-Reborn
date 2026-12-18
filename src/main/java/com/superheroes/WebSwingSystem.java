@@ -2,6 +2,7 @@
 package com.superheroes;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,6 +16,9 @@ public class WebSwingSystem {
 
     private static final Map<UUID, SwingData> ACTIVE_SWINGS =
             new ConcurrentHashMap<>();
+
+    private static final Set<UUID> REQUESTED_SWINGS =
+            ConcurrentHashMap.newKeySet();
 
     private static class SwingData {
         final Vec3d anchor;
@@ -39,8 +43,22 @@ public class WebSwingSystem {
             ServerPlayerEntity player,
             boolean active
     ) {
+        UUID uuid = player.getUuid();
+
         if (!active) {
+            REQUESTED_SWINGS.remove(uuid);
             release(player);
+            return;
+        }
+
+        REQUESTED_SWINGS.add(uuid);
+        tryStartSwing(player);
+    }
+
+    private static void tryStartSwing(ServerPlayerEntity player) {
+        UUID uuid = player.getUuid();
+
+        if (ACTIVE_SWINGS.containsKey(uuid)) {
             return;
         }
 
@@ -59,7 +77,7 @@ public class WebSwingSystem {
         }
 
         ACTIVE_SWINGS.put(
-                player.getUuid(),
+                uuid,
                 new SwingData(anchor, distance)
         );
 
@@ -73,13 +91,21 @@ public class WebSwingSystem {
     }
 
     private static void tickPlayer(ServerPlayerEntity player) {
-        SwingData swing = ACTIVE_SWINGS.get(player.getUuid());
+        UUID uuid = player.getUuid();
+        SwingData swing = ACTIVE_SWINGS.get(uuid);
+
+        // Sigue buscando un punto de anclaje mientras R esté pulsada.
+        if (swing == null && REQUESTED_SWINGS.contains(uuid)) {
+            tryStartSwing(player);
+            swing = ACTIVE_SWINGS.get(uuid);
+        }
 
         if (swing == null) {
             return;
         }
 
         if (!player.isAlive() || player.isSpectator()) {
+            REQUESTED_SWINGS.remove(uuid);
             release(player);
             return;
         }
@@ -98,7 +124,7 @@ public class WebSwingSystem {
 
         Vec3d radial = ropeDirection.normalize();
 
-        // Gravedad tangencial: genera el movimiento del péndulo.
+        // Gravedad tangencial para producir el movimiento del péndulo.
         Vec3d gravity = new Vec3d(0.0, -0.08, 0.0);
         Vec3d tangentialGravity = gravity.subtract(
                 radial.multiply(gravity.dotProduct(radial))
@@ -118,7 +144,7 @@ public class WebSwingSystem {
             );
         }
 
-        // Evita que el jugador se aleje de la cuerda.
+        // Evita alejarse de la cuerda.
         double radialSpeed = velocity.dotProduct(radial);
 
         if (radialSpeed > 0) {
@@ -138,7 +164,6 @@ public class WebSwingSystem {
             player.setPosition(correctedPosition);
         }
 
-        // Reduce ligeramente la pérdida de velocidad.
         velocity = velocity.multiply(0.998);
 
         player.setVelocity(velocity);
