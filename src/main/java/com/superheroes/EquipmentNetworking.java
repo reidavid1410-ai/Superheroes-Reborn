@@ -28,6 +28,10 @@ public class EquipmentNetworking {
     private static final Map<UUID, Boolean> WEB_SWINGING =
             new ConcurrentHashMap<>();
 
+    public static boolean isWebSwinging(UUID playerId) {
+    return WEB_SWINGING.getOrDefault(playerId, false);
+    }
+
     private static class EquipmentState {
         final SimpleInventory inventory = new SimpleInventory(2);
         ServerPlayerEntity player;
