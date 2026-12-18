@@ -78,7 +78,14 @@ public class WebSwingSystem {
         }
 
         Vec3d anchor = blockHit.getPos();
-        double distance = player.getPos().distanceTo(anchor);
+
+        Vec3d center = player.getPos().add(
+                0.0,
+                player.getHeight() * 0.5,
+                0.0
+        );
+
+        double distance = center.distanceTo(anchor);
 
         if (distance < 2.0 || distance > 32.0) {
             return;
@@ -101,7 +108,6 @@ public class WebSwingSystem {
     private static void tickPlayer(ServerPlayerEntity player) {
         UUID uuid = player.getUuid();
 
-        // Limpiar el balanceo antes de cualquier otro cálculo.
         if (!player.isAlive() || player.isSpectator()) {
             REQUESTED_SWINGS.remove(uuid);
             release(player);
@@ -110,7 +116,6 @@ public class WebSwingSystem {
 
         SwingData swing = ACTIVE_SWINGS.get(uuid);
 
-        // Buscar un anclaje mientras R siga pulsada.
         if (swing == null && REQUESTED_SWINGS.contains(uuid)) {
             tryStartSwing(player);
             swing = ACTIVE_SWINGS.get(uuid);
@@ -123,9 +128,15 @@ public class WebSwingSystem {
         player.setNoGravity(true);
 
         Vec3d position = player.getPos();
+        Vec3d center = position.add(
+                0.0,
+                player.getHeight() * 0.5,
+                0.0
+        );
+
         Vec3d velocity = player.getVelocity();
 
-        Vec3d ropeDirection = position.subtract(swing.anchor);
+        Vec3d ropeDirection = center.subtract(swing.anchor);
         double distance = ropeDirection.length();
 
         if (distance < 0.001) {
@@ -135,6 +146,7 @@ public class WebSwingSystem {
         Vec3d radial = ropeDirection.normalize();
 
         Vec3d gravity = new Vec3d(0.0, -0.08, 0.0);
+
         Vec3d tangentialGravity = gravity.subtract(
                 radial.multiply(gravity.dotProduct(radial))
         );
@@ -142,13 +154,14 @@ public class WebSwingSystem {
         velocity = velocity.add(tangentialGravity);
 
         Vec3d look = player.getRotationVec(1.0F);
+
         Vec3d steering = look.subtract(
                 radial.multiply(look.dotProduct(radial))
         );
 
         if (steering.lengthSquared() > 0.001) {
             velocity = velocity.add(
-                    steering.normalize().multiply(0.012)
+                    steering.normalize().multiply(0.025)
             );
         }
 
@@ -170,7 +183,7 @@ public class WebSwingSystem {
             player.setPosition(correctedPosition);
         }
 
-        velocity = velocity.multiply(0.998);
+        velocity = velocity.multiply(0.999);
 
         player.setVelocity(velocity);
         player.velocityModified = true;
