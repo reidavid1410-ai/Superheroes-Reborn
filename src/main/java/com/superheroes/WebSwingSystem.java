@@ -51,11 +51,19 @@ public class WebSwingSystem {
             return;
         }
 
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+
         REQUESTED_SWINGS.add(uuid);
         tryStartSwing(player);
     }
 
     private static void tryStartSwing(ServerPlayerEntity player) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+
         UUID uuid = player.getUuid();
 
         if (ACTIVE_SWINGS.containsKey(uuid)) {
@@ -92,21 +100,23 @@ public class WebSwingSystem {
 
     private static void tickPlayer(ServerPlayerEntity player) {
         UUID uuid = player.getUuid();
+
+        // Limpiar el balanceo antes de cualquier otro cálculo.
+        if (!player.isAlive() || player.isSpectator()) {
+            REQUESTED_SWINGS.remove(uuid);
+            release(player);
+            return;
+        }
+
         SwingData swing = ACTIVE_SWINGS.get(uuid);
 
-        // Sigue buscando un punto de anclaje mientras R esté pulsada.
+        // Buscar un anclaje mientras R siga pulsada.
         if (swing == null && REQUESTED_SWINGS.contains(uuid)) {
             tryStartSwing(player);
             swing = ACTIVE_SWINGS.get(uuid);
         }
 
         if (swing == null) {
-            return;
-        }
-
-        if (!player.isAlive() || player.isSpectator()) {
-            REQUESTED_SWINGS.remove(uuid);
-            release(player);
             return;
         }
 
@@ -124,7 +134,6 @@ public class WebSwingSystem {
 
         Vec3d radial = ropeDirection.normalize();
 
-        // Gravedad tangencial para producir el movimiento del péndulo.
         Vec3d gravity = new Vec3d(0.0, -0.08, 0.0);
         Vec3d tangentialGravity = gravity.subtract(
                 radial.multiply(gravity.dotProduct(radial))
@@ -132,7 +141,6 @@ public class WebSwingSystem {
 
         velocity = velocity.add(tangentialGravity);
 
-        // Dirección de la cámara proyectada sobre el plano de la cuerda.
         Vec3d look = player.getRotationVec(1.0F);
         Vec3d steering = look.subtract(
                 radial.multiply(look.dotProduct(radial))
@@ -144,7 +152,6 @@ public class WebSwingSystem {
             );
         }
 
-        // Evita alejarse de la cuerda.
         double radialSpeed = velocity.dotProduct(radial);
 
         if (radialSpeed > 0) {
@@ -153,7 +160,6 @@ public class WebSwingSystem {
             );
         }
 
-        // Corrige la longitud de la cuerda conservando el impulso.
         if (distance > swing.ropeLength) {
             double excess = distance - swing.ropeLength;
 
