@@ -29,7 +29,12 @@ public class EquipmentNetworking {
             new ConcurrentHashMap<>();
 
     public static boolean isWebSwinging(UUID playerId) {
-    return WEB_SWINGING.getOrDefault(playerId, false);
+        return WEB_SWINGING.getOrDefault(playerId, false);
+    }
+
+    private static boolean canUseWebEquipment(ServerPlayerEntity player) {
+        return player.getMainHandStack().isEmpty()
+                || player.getMainHandStack().isOf(ModItems.WEB_SHOOTERS);
     }
 
     private static class EquipmentState {
@@ -250,9 +255,10 @@ public class EquipmentNetworking {
                         EquipmentState state =
                                 PLAYER_EQUIPMENT.get(player.getUuid());
 
-                        if (state == null ||
-                                !state.inventory.getStack(1)
-                                        .isOf(ModItems.WEB_SHOOTERS)) {
+                        if (state == null
+                                || !state.inventory.getStack(1)
+                                        .isOf(ModItems.WEB_SHOOTERS)
+                                || !canUseWebEquipment(player)) {
                             return;
                         }
 
@@ -302,25 +308,28 @@ public class EquipmentNetworking {
                 (payload, context) -> {
                     context.server().execute(() -> {
                         ServerPlayerEntity player = context.player();
+                        UUID playerId = player.getUuid();
 
-                        EquipmentState state =
-                                PLAYER_EQUIPMENT.get(player.getUuid());
-
-                        if (state == null ||
-                                !state.inventory.getStack(1)
-                                        .isOf(ModItems.WEB_SHOOTERS)) {
-                            WEB_SWINGING.remove(player.getUuid());
+                        if (!payload.active()) {
+                            WEB_SWINGING.remove(playerId);
                             WebSwingSystem.setSwinging(player, false);
                             return;
                         }
 
-                        if (payload.active()) {
-                            WEB_SWINGING.put(player.getUuid(), true);
-                            WebSwingSystem.setSwinging(player, true);
-                        } else {
-                            WEB_SWINGING.remove(player.getUuid());
+                        EquipmentState state =
+                                PLAYER_EQUIPMENT.get(playerId);
+
+                        if (state == null
+                                || !state.inventory.getStack(1)
+                                        .isOf(ModItems.WEB_SHOOTERS)
+                                || !canUseWebEquipment(player)) {
+                            WEB_SWINGING.remove(playerId);
                             WebSwingSystem.setSwinging(player, false);
+                            return;
                         }
+
+                        WEB_SWINGING.put(playerId, true);
+                        WebSwingSystem.setSwinging(player, true);
                     });
                 }
         );
