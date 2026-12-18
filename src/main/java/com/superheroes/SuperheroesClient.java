@@ -238,6 +238,13 @@ public class SuperheroesClient implements ClientModInitializer {
             boolean hasWebShooters =
                     EquipmentVisuals.hasWebShooters(client.player.getUuid());
 
+            if (webSwingKey.isPressed() && !hasWebShooters) {
+    client.player.sendMessage(
+            Text.literal("§cNo se detectan los lanzatelarañas equipados."),
+            true
+    );
+            }
+
             boolean swinging =
                     webSwingKey.isPressed()
                     && handAllowsWeb
