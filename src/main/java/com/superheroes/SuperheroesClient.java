@@ -50,11 +50,11 @@ public class SuperheroesClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         EntityRendererRegistry.register(
-        ModEntities.WEB_PROJECTILE,
-        FlyingItemEntityRenderer::new
-);
+                ModEntities.WEB_PROJECTILE,
+                FlyingItemEntityRenderer::new
+        );
 
-AbilityHud.initialize();
+        AbilityHud.initialize();
 
         HandledScreens.register(
                 ModScreenHandlers.EQUIPMENT,
@@ -124,22 +124,22 @@ AbilityHud.initialize();
 
             AbilityHud.tick();
 
-if (client.player == null || client.getNetworkHandler() == null) {
-    flightEnabled = false;
-    fastFlight = false;
-    doubleTapTimer = 0;
-    forwardTapTimer = 0;
-    lastForwardTap = false;
-    lastWebSwing = false;
-    lastJump = false;
-    lastDescend = false;
-    lastBoost = false;
-    lastForward = false;
-    lastBack = false;
-    lastLeft = false;
-    lastRight = false;
-    return;
-}
+            if (client.player == null || client.getNetworkHandler() == null) {
+                flightEnabled = false;
+                fastFlight = false;
+                doubleTapTimer = 0;
+                forwardTapTimer = 0;
+                lastForwardTap = false;
+                lastWebSwing = false;
+                lastJump = false;
+                lastDescend = false;
+                lastBoost = false;
+                lastForward = false;
+                lastBack = false;
+                lastLeft = false;
+                lastRight = false;
+                return;
+            }
 
             boolean jump = client.options.jumpKey.isPressed();
             boolean descend = client.options.sneakKey.isPressed();
@@ -189,7 +189,7 @@ if (client.player == null || client.getNetworkHandler() == null) {
                     client.player.sendMessage(
                             Text.literal(fastFlight
                                     ? "§b¡Vuelo rápido activado!"
-                                    : "§7Vuelo normal activado!"),
+                                    : "§7¡Vuelo normal activado!"),
                             true
                     );
                 } else {
@@ -231,7 +231,17 @@ if (client.player == null || client.getNetworkHandler() == null) {
                 lastRight = right;
             }
 
-            boolean swinging = webSwingKey.isPressed();
+            boolean handAllowsWeb =
+                    client.player.getMainHandStack().isEmpty()
+                    || client.player.getMainHandStack().isOf(ModItems.WEB_SHOOTERS);
+
+            boolean hasWebShooters =
+                    EquipmentVisuals.hasWebShooters(client.player.getUuid());
+
+            boolean swinging =
+                    webSwingKey.isPressed()
+                    && handAllowsWeb
+                    && hasWebShooters;
 
             if (swinging != lastWebSwing) {
                 ClientPlayNetworking.send(
@@ -255,12 +265,14 @@ if (client.player == null || client.getNetworkHandler() == null) {
             }
 
             while (webShooterKey.wasPressed()) {
-    AbilityHud.startWebCooldown();
+                if (handAllowsWeb && hasWebShooters) {
+                    AbilityHud.startWebCooldown();
 
-    ClientPlayNetworking.send(
-            new EquipmentNetworking.WebShootPayload()
-    );
-}  
+                    ClientPlayNetworking.send(
+                            new EquipmentNetworking.WebShootPayload()
+                    );
+                }
+            }
         });
     }
 }
