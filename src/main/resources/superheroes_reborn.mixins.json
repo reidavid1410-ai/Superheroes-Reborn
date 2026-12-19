@@ -4,7 +4,8 @@
   "package": "com.superheroes.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "LivingEntityTravelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
