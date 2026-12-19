@@ -1,6 +1,8 @@
 
 package com.superheroes;
 
+import com.superheroes.swing.SwingNetworking;
+import com.superheroes.swing.WebSwingServer;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,11 +22,13 @@ public class SuperheroesMod implements ModInitializer {
         ModItems.initialize();
         ModEntities.initialize();
         FlightSystem.initialize();
-        WebSwingSystem.initialize();
+
+        SwingNetworking.initialize();
+        WebSwingServer.initialize();
 
         LOGGER.info("Superheroes Reborn BETA 0.1 iniciado.");
         LOGGER.info("Reactor ARC registrado.");
         LOGGER.info("Sistema de vuelo preparado.");
-        LOGGER.info("Sistema de balanceo preparado.");
+        LOGGER.info("Nuevo sistema de balanceo preparado.");
     }
 }
