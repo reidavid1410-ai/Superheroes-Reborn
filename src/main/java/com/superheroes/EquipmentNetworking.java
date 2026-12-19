@@ -28,6 +28,12 @@ public class EquipmentNetworking {
     private static final Map<UUID, Boolean> WEB_SWINGING =
             new ConcurrentHashMap<>();
 
+    public static boolean hasWebShooters(ServerPlayerEntity player) {
+    EquipmentState state = PLAYER_EQUIPMENT.get(player.getUuid());
+    return state != null
+            && state.inventory.getStack(1).isOf(ModItems.WEB_SHOOTERS);
+    }
+
     public static boolean isWebSwinging(UUID playerId) {
         return WEB_SWINGING.getOrDefault(playerId, false);
     }
