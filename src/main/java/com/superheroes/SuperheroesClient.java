@@ -1,29 +1,25 @@
 
 package com.superheroes;
 
+import com.superheroes.swing.client.ClientSwingController;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 
 public class SuperheroesClient implements ClientModInitializer {
 
-    public static boolean isFlightEnabled() {
-        return flightEnabled;
-    }
-
-    public static boolean isFastFlight() {
-        return fastFlight;
-    }
+    public static final String CONTROLS_CATEGORY =
+            "key.categories.superheroes_reborn";
 
     private static KeyBinding repulsorKey;
     private static KeyBinding equipmentKey;
@@ -37,7 +33,6 @@ public class SuperheroesClient implements ClientModInitializer {
     private static boolean lastBack;
     private static boolean lastLeft;
     private static boolean lastRight;
-    private static boolean lastWebSwing;
 
     private static boolean flightEnabled = false;
     private static int doubleTapTimer = 0;
@@ -45,6 +40,18 @@ public class SuperheroesClient implements ClientModInitializer {
     private static boolean fastFlight = false;
     private static int forwardTapTimer = 0;
     private static boolean lastForwardTap = false;
+
+    public static KeyBinding getWebSwingKey() {
+        return webSwingKey;
+    }
+
+    public static boolean isFlightEnabled() {
+        return flightEnabled;
+    }
+
+    public static boolean isFastFlight() {
+        return fastFlight;
+    }
 
     @Override
     public void onInitializeClient() {
@@ -73,15 +80,13 @@ public class SuperheroesClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(
                 EquipmentNetworking.SyncEquipmentPayload.ID,
-                (payload, context) -> {
-                    context.client().execute(() -> {
+                (payload, context) -> context.client().execute(() ->
                         EquipmentVisuals.update(
                                 payload.playerId(),
                                 payload.reactor(),
                                 payload.webShooters()
-                        );
-                    });
-                }
+                        )
+                )
         );
 
         repulsorKey = KeyBindingHelper.registerKeyBinding(
@@ -89,7 +94,7 @@ public class SuperheroesClient implements ClientModInitializer {
                         "key.superheroes_reborn.repulsor",
                         InputUtil.Type.KEYSYM,
                         GLFW.GLFW_KEY_G,
-                        KeyBinding.MISC_CATEGORY
+                        CONTROLS_CATEGORY
                 )
         );
 
@@ -98,7 +103,7 @@ public class SuperheroesClient implements ClientModInitializer {
                         "key.superheroes_reborn.equipment",
                         InputUtil.Type.KEYSYM,
                         GLFW.GLFW_KEY_H,
-                        KeyBinding.MISC_CATEGORY
+                        CONTROLS_CATEGORY
                 )
         );
 
@@ -107,7 +112,7 @@ public class SuperheroesClient implements ClientModInitializer {
                         "key.superheroes_reborn.web_shooter",
                         InputUtil.Type.MOUSE,
                         GLFW.GLFW_MOUSE_BUTTON_RIGHT,
-                        KeyBinding.MISC_CATEGORY
+                        CONTROLS_CATEGORY
                 )
         );
 
@@ -116,21 +121,24 @@ public class SuperheroesClient implements ClientModInitializer {
                         "key.superheroes_reborn.web_swing",
                         InputUtil.Type.KEYSYM,
                         GLFW.GLFW_KEY_R,
-                        KeyBinding.MISC_CATEGORY
+                        CONTROLS_CATEGORY
                 )
         );
+
+        ClientSwingController.initialize();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             AbilityHud.tick();
 
-            if (client.player == null || client.getNetworkHandler() == null) {
+            if (client.player == null
+                    || client.getNetworkHandler() == null) {
+
                 flightEnabled = false;
                 fastFlight = false;
                 doubleTapTimer = 0;
                 forwardTapTimer = 0;
                 lastForwardTap = false;
-                lastWebSwing = false;
                 lastJump = false;
                 lastDescend = false;
                 lastBoost = false;
@@ -237,26 +245,6 @@ public class SuperheroesClient implements ClientModInitializer {
 
             boolean hasWebShooters =
                     EquipmentVisuals.hasWebShooters(client.player.getUuid());
-
-            if (webSwingKey.isPressed() && !hasWebShooters) {
-    client.player.sendMessage(
-            Text.literal("§cNo se detectan los lanzatelarañas equipados."),
-            true
-    );
-            }
-
-            boolean swinging =
-                    webSwingKey.isPressed()
-                    && handAllowsWeb
-                    && hasWebShooters;
-
-            if (swinging != lastWebSwing) {
-                ClientPlayNetworking.send(
-                        new EquipmentNetworking.WebSwingPayload(swinging)
-                );
-
-                lastWebSwing = swinging;
-            }
 
             while (repulsorKey.wasPressed()) {
                 client.player.sendMessage(
