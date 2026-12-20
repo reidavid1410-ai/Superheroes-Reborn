@@ -1,5 +1,5 @@
 
-name: Build Superheroes Reborn v25
+name: Build Superheroes Reborn v26
 
 on:
   push:
@@ -25,17 +25,17 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Extract v25 source
-        run: unzip -q superheroes-reborn-v25-source.zip -d /tmp/v25
+      - name: Extract v26 source
+        run: unzip -q superheroes-reborn-v26-assets-source.zip -d /tmp/v26
 
       - name: Build mod
-        working-directory: /tmp/v25/superheroes-reborn
+        working-directory: /tmp/v26/superheroes-reborn
         run: bash ./gradlew --no-daemon build --stacktrace
 
       - name: Upload mod JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: superheroes-reborn-v25
-          path: /tmp/v25/superheroes-reborn/build/libs/*.jar
+          name: superheroes-reborn-v26
+          path: /tmp/v26/superheroes-reborn/build/libs/*.jar
           if-no-files-found: error
