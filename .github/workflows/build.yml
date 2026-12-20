@@ -31,7 +31,7 @@ jobs:
           echo "Checking ZIP location..."
           find . -maxdepth 3 -type f -name "*.zip"
           echo "Testing ZIP..."
-          unzip -t "./superheroes-reborn-v26-assets-source.zip"
+          unzip -t "./superheroes-reborn-v26-assets-source-1.zip"
           mkdir -p /tmp/v26
           unzip "./superheroes-reborn-v26-assets-source-1.zip" -d /tmp/v26
           echo "Checking extracted folder..."
